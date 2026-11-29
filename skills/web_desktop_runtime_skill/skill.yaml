@@ -1,5 +1,5 @@
 name: web_desktop_runtime_skill
-version: 0.1.71
+version: 0.1.77
 entry: handlers/main.py
 runtime:
   python: '3.11'
@@ -11,7 +11,7 @@ runtime:
       schema: adaos.skill.activation_assessment.v1
       assessor: builder.compiler
       classification: event_subscriber
-      handler_digest: sha256:26b124b88367d84cff75c9201da0126a37bb8146b814a6f2874af792084ada05
+      handler_digest: sha256:61a5c46a526bf751c06748b99972c5d9b97af3ef61d941d930ec7527e069cea0
       observed_subscriptions:
       - economic.subscription.changed
       - root.subscription.changed
@@ -25,7 +25,7 @@ runtime:
       - webio.stream.snapshot.requested
       - webio.stream.subscription.changed
       dynamic_subscription_count: 0
-      tool_count: 35
+      tool_count: 36
       reasons:
       - event_subscriptions_require_early_handler_registration
 description: Project-owned runtime actions for opening Web Desktop applications, managing
@@ -1360,7 +1360,7 @@ tools:
         - testing
     required:
     - target_node_id
-  output_schema:
+  output_schema: &id001
     type: object
 - name: plan_storage_location
   description: Selected-node maintenance through the Core owner.
@@ -1578,6 +1578,30 @@ tools:
     - action
   output_schema:
     type: object
+- name: get_development_journal
+  description: Read private Core development progress.
+  entry: handlers.main:get_development_journal
+  side_effects: read_only
+  permissions:
+  - workspace.read
+  - applications.read
+  application_access:
+    permission: applications.read
+    capability: desktop.open
+  input_schema:
+    type: object
+    additionalProperties: false
+    properties:
+      application_id:
+        type:
+        - string
+        - 'null'
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 40
+  output_schema: *id001
 exports:
   tools:
   - web_desktop_runtime_drain
@@ -1615,6 +1639,7 @@ exports:
   - plan_storage_migration
   - start_storage_migration
   - control_storage_migration
+  - get_development_journal
 data_routes:
 - surface: system-hardware
   route: stream
@@ -1825,4 +1850,4 @@ data_routes:
     invalidation_tags:
     - web_desktop.preferences
 prototype: default
-updated_at: '2026-11-15T09:23:30+00:00'
+updated_at: '2026-11-15T14:21:25+00:00'

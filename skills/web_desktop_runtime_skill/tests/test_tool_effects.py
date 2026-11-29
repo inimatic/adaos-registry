@@ -11,6 +11,7 @@ def test_public_tool_effects():
     )
     expected = {
         "get_node_maintenance": "read_only",
+        "get_development_journal": "read_only",
         "plan_storage_location": "runtime_write",
         "save_storage_location": "runtime_write",
         "plan_storage_migration": "runtime_write",

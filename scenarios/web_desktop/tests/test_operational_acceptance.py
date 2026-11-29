@@ -137,3 +137,12 @@ def test_subnet_save_is_a_persisted_mutation():
     action = next(a for a in widget["actions"] if a["id"] == "save_subnet_name")
     assert action["target"] == "web_desktop_runtime_skill.rename_subnet"
     assert action["invalidates"] == ["web_desktop.system", "system.members"]
+
+
+def test_paginated_list_default_is_selectable_by_the_actual_renderer():
+    # Renderer normalizes an unsupported default to 25. Checking pageSize alone
+    # missed this real browser counterexample across operational lists.
+    for widget in document()['ui']['application']['desktop']['pageSchema']['widgets']:
+        inputs = widget.get('inputs') or {}
+        if widget['type'] == 'ui.list' and inputs.get('pagination'):
+            assert inputs.get('pageSize', 25) in inputs.get('pageSizeOptions', [10, 25, 50, 100]), widget['id']
