@@ -282,10 +282,12 @@ def validate(root: Path, *, retire_unavailable: bool = False, synchronize_publis
                     faults.append("published_release_binding_missing:" + channel)
                     continue
                 record = read_json(safe_path(root, str(binding.get("path") or "")))
+                project_version = str(record.get("version") or "")
                 if (record.get("project_id") != project
                         or record.get("project_release_digest") != pointer["release_digest"]
                         or binding.get("project_release_digest") != pointer["release_digest"]
-                        or (kind == "project" and record.get("version") != pointer["version"])
+                        or not VERSION.fullmatch(project_version)
+                        or (kind == "project" and project_version != pointer["version"])
                         or record.get("projection_digest") != binding.get("projection_digest")
                         or canonical_digest({k: v for k, v in record.items() if k != "projection_digest"})
                             != record.get("projection_digest")):
@@ -297,7 +299,7 @@ def validate(root: Path, *, retire_unavailable: bool = False, synchronize_publis
                                 pointer.get('source_branch','main'), binding.get('projection_digest'))
                     if test_proof_path(root,pointer['release_digest']).is_file() or release_identity not in baseline:
                         try:
-                            validate_test_proof(root,project_id=project,version=pointer['version'],
+                            validate_test_proof(root,project_id=project,version=project_version,
                                 release_digest=pointer['release_digest'],package_digest=pointer['package_digest'],
                                 source_revision=pointer.get('source_revision'))
                         except (OSError,ValueError,KeyError,TypeError):
