@@ -98,6 +98,29 @@ class CatalogAdmissionTests(unittest.TestCase):
         self.proof()
         self.assertTrue(registry.validate(self.root)['ok'])
 
+    def test_component_channel_matches_its_project_release_proof(self):
+        project_digest = self.project['release_digest']
+        package_digest = self.project['components'][0]['digest']
+        path = 'semantic/applications/example/release.json'
+        record = {'project_id': 'example', 'version': self.project['version'], 'project_release_digest': project_digest}
+        record['projection_digest'] = registry.canonical_digest(record)
+        self.write(path, record)
+        self.write('semantic/index.json', {'application_releases': {'project:example@' + project_digest: {
+            'path': path, 'project_release_digest': project_digest, 'projection_digest': record['projection_digest']}}})
+        pointer = {'release': 'example@0.1.0', 'version': '0.2.0', 'release_digest': project_digest,
+                   'package_digest': package_digest, 'source_revision': self.project['source_ref']['revision']}
+        self.catalog['scenarios'] = [{
+            'kind': 'scenario', 'name': 'example', 'version': '0.2.0', 'path': 'scenarios/example',
+            'manifest': 'scenarios/example/scenario.yaml', 'channels': {'stable': pointer}}]
+        self.write_current()
+        self.proof()
+        self.assertTrue(registry.validate(self.root)['ok'])
+
+        pointer['package_digest'] = 'sha256:' + 'f' * 64
+        self.write_current()
+        self.assertEqual(registry.validate(self.root)['errors'], [
+            {'entry': 'scenarios:example', 'code': 'published_release_tests_unverified:stable'}])
+
     def test_a_present_invalid_proof_cannot_use_the_legacy_exception(self):
         self.legacy = {'releases': {'example': copy.deepcopy(self.entry)}}
         proof = self.proof()
