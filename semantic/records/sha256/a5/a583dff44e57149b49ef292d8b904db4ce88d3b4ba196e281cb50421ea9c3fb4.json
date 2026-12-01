@@ -1,0 +1,14 @@
+{
+  "binding_definition_ref": "binding-definition:application.ui.render.webui-v1",
+  "binding_definition_digest": "sha256:39c10c68006ef1f68872405043a965c0e9c6556a1c0610b51057597d40a210e1",
+  "logical_entrypoint": "application.ui.render.webui-v1",
+  "package": {
+    "kind": "scenario",
+    "id": "builder",
+    "version": "0.2.125",
+    "digest": "sha256:6f0e1a4b598346b4f3bf5745c8824423bb983f7a07e07e81d5c2c7b7b3325a3f"
+  },
+  "physical_member": "webui.json",
+  "schema": "adaos.binding.delivery.v1",
+  "delivery_digest": "sha256:a583dff44e57149b49ef292d8b904db4ce88d3b4ba196e281cb50421ea9c3fb4"
+}
