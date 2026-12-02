@@ -19515,8 +19515,7 @@ def _handle_help_command(
         "- «Строитель, покажи процесс»\n"
         "- «Строитель, покажи прототип/реализацию/публикацию»\n"
         "- «Строитель, ссылка на Preview»\n"
-        "Опишите изменение обычным сообщением после выбора проекта.\n"
-        "Чтобы сравнить варианты, начните сообщение с «Покажи варианты:» и опишите изменение."
+        "Изменение: опишите требование обычным сообщением после выбора проекта."
     )
     interaction_result: dict[str, Any] | None = None
     try:
@@ -21278,14 +21277,7 @@ def chat(
     _reject_transport_corrupted_text(text, field="text")
     utterance = str(text or "").strip()
     incoming_meta = _normalize_builder_shell_target_meta(_meta)
-    options_request = re.fullmatch(r"(?:show options|покажи варианты)\s*:\s*(.*)", utterance, re.I | re.S)
-    if options_request:
-        utterance = options_request[1].strip()
-        if not utterance:
-            message = "Опишите, для какого изменения нужны варианты." if options_request[0].lower().startswith("покажи") else "Describe the change you want to compare."
-            return {"ok": True, "status": "semantic_proposal_clarification", "message": message, "model_calls": 0}
-        incoming_meta["builder_semantic_edit_mode"] = "option_set"
-    if incoming_meta.get('builder_ai_resource_ref') and incoming_meta.get('builder_semantic_edit_mode') not in {None, 'full_candidate', 'bounded_ops', 'full_document', 'option_set'}:
+    if incoming_meta.get('builder_ai_resource_ref') and incoming_meta.get('builder_semantic_edit_mode') not in {None, 'full_candidate', 'bounded_ops', 'full_document'}:
         return {'ok': False, 'status': 'personal_chatgpt_requires_foreground_prototype', 'model_calls': 0}
     target_guard = _label_conversation_target_guard(utterance, incoming_meta)
     record_route_phase("target_guard_ms")
@@ -21331,7 +21323,7 @@ def chat(
         _capture_communication_binding(ws, session, turn_meta)
     record_route_phase("conversation_topic_ms")
     turn_meta = _personal_turn_metadata(session, turn_meta)
-    if turn_meta.get('builder_ai_resource_ref') and turn_meta.get('builder_semantic_edit_mode') in {'bounded_ops', 'full_document', 'option_set'}:
+    if turn_meta.get('builder_ai_resource_ref') and turn_meta.get('builder_semantic_edit_mode') in {'bounded_ops', 'full_document'}:
         if not session:
             return {'ok': False, 'status': 'personal_chatgpt_existing_prototype_required', 'model_calls': 0}
         # Bounded edits stay on the strict Core admission route.
@@ -21340,8 +21332,7 @@ def chat(
             output_mode=turn_meta['builder_semantic_edit_mode'])
         result['route_class'] = 'D1' if result.get('model_calls') else 'D0'
         return result
-    options_requested = turn_meta.get("builder_semantic_edit_mode") == "option_set"
-    command = {"intent": "semantic_options"} if options_requested else _parse_builder_command(utterance, has_session=bool(session))
+    command = _parse_builder_command(utterance, has_session=bool(session))
     command["raw"] = utterance
     intent = str(command.get("intent") or "")
     requested_scenario_id = _requested_scenario_id_from_meta(turn_meta)
@@ -21393,13 +21384,6 @@ def chat(
         )
         if projected_message_id:
             turn_meta["source_message_id"] = projected_message_id
-    if options_requested:
-        if not session:
-            return {"ok": True, "status": "target_required", "model_calls": 0,
-                    "message": _target_required_message(binding)}
-        result = _try_bounded_semantic_request(instruction=utterance, ws=ws, session=session,
-            binding=binding, topic=topic, _meta=turn_meta, auto_apply=False, output_mode="option_set")
-        return {**result, "route_class": "D1" if result.get("model_calls") else "D0"}
     if intent == "project.list":
         return _handle_project_list_command(
             webspace_id=ws,
@@ -27000,35 +26984,6 @@ def _local_llm_job_id(session: Mapping[str, Any], instruction: str) -> str:
 def _try_bounded_semantic_request(*, instruction, ws, session, binding, topic, _meta, auto_apply, output_mode):
     """Opt-in proposal path. Core freezes the scope before the durable Root call."""
     meta = dict(_meta or {})
-    presentation = None
-    if output_mode == "option_set":
-        invocation = sdk_access.invocation() or {}
-        author = invocation.get("conversation_actor_id")
-        if not author:
-            user = sdk_access.current_user()
-            if user:
-                author = "user:" + user["id"]
-        if not author:
-            return {"ok": False, "status": "semantic_option_author_required", "model_calls": 0,
-                    "message": "Open the selected project in an authenticated Builder conversation to compare options."}
-        transport = author.split(":", 2)[1] if author.startswith("transport:") else "web"
-        messenger = transport in {"telegram", "max"}
-        reply_webspace = _reply_webspace_id(ws, meta) if messenger else invocation.get("webspace_id") or ws
-        channel = transport if messenger else "web"
-        route = transport if messenger else "voice_chat"
-        transport_fields = {"chat_id", "bot_id", "hub_id", "reply_to", "transport_thread_id", "binding_id"} if messenger else set()
-        reply_meta = {key: meta[key] for key in transport_fields | {"locale", "language", "language_code"} if key in meta}
-        reply_meta.update(io_type=channel, route_id=route)
-        chat_meta = _chat_meta(reply_meta, webspace_id=reply_webspace, session=session, binding=binding, topic_ref=topic)
-        if not chat_meta.get("conversation_id") or (messenger and not chat_meta.get("chat_id")):
-            return {"ok": False, "status": "semantic_option_conversation_required", "model_calls": 0,
-                    "message": "The authorized conversation is unavailable for presenting options."}
-        presentation = {
-            "conversation_id": chat_meta["conversation_id"], "principal_scope": [author],
-            "webspace_id": reply_webspace, "channel_id": DIALOG_CHANNEL_ID, "route_id": route,
-            "thread_id": chat_meta.get("thread_id"), "channel_metadata": chat_meta,
-            "locale": chat_meta.get("locale") or chat_meta.get("language") or chat_meta.get("language_code") or "ru",
-        }
     write_refs = meta.get('builder_semantic_write_refs')
     write_properties = meta.get('builder_semantic_write_properties')
     if 'builder_semantic_write_ref' in meta or 'builder_semantic_write_property' in meta:
@@ -27092,11 +27047,6 @@ def _try_bounded_semantic_request(*, instruction, ws, session, binding, topic, _
         for key in ("root_job_id", "request_digest", "findings", "contract_input_admission"):
             if key in prepared:
                 common[key] = prepared[key]
-        if prepared["status"] == "options_ready" and presentation is not None:
-            shown = sdk_builder_semantic_ui.present_options(project_ref=f"scenario:{scenario_id}",
-                admission_id=admission["admission_id"], proposals=prepared["proposal"]["options"], **presentation)
-            return {**common, "ok": True, "status": "semantic_options_presented",
-                    "option_set": shown["option_set"], "interaction_id": shown["interaction"]["interaction_id"]}
         if prepared["status"] != "planned":
             return {**common, "ok": True, "status": "semantic_proposal_" + prepared["status"],
                     "message": prepared.get("message") or "Specify the exact supported edit."}

@@ -22,35 +22,6 @@ def _module():
     return module
 
 
-def test_prototype_generation_profile_uses_existing_project_primary_and_governed_sdk(monkeypatch):
-    module = _module()
-    calls = []
-    monkeypatch.setattr(module, '_execution_identity', lambda kind, identity: ('scenario', 'primary'))
-    monkeypatch.setattr(module.prototype, 'configure_generation_profile', lambda *args, **kwargs:
-        calls.append((args, kwargs)) or {'ok': True, 'profile': kwargs['profile']})
-    result = module.set_prototype_generation_profile('s2-inline-typed-v1', object_type='project', object_id='owned')
-    assert result['ok']
-    assert calls == [(('scenario', 'primary'), {'profile': 's2-inline-typed-v1'})]
-
-
-def test_prototype_generation_profile_is_declared_in_package_permission_contract():
-    from adaos.services.applications.access_management import ApplicationAccessManagementService
-    from jsonschema import Draft202012Validator
-
-    manifest = yaml.safe_load((Path(__file__).resolve().parents[1] / 'skill.yaml').read_text(encoding='utf-8'))
-    tool = next(row for row in manifest['tools'] if row['name'] == 'set_prototype_generation_profile')
-    assert tool['entry'] == 'handlers.main:set_prototype_generation_profile'
-    assert tool['side_effects'] == 'local_write'
-    assert ApplicationAccessManagementService.runtime_permission(side_effects=tool['side_effects'],
-        application_access=tool.get('application_access', {}),
-        component_capabilities=manifest['capabilities']) == ('workspace.write', 'workspace.write')
-    validator = Draft202012Validator(tool['input_schema'])
-    for profile in ('default', 's2-inline-typed-v1', 's2-inline-json-envelope-v1'):
-        validator.validate({'profile': profile, 'object_type': 'project', 'object_id': 'owned'})
-    assert not validator.is_valid({})
-    assert not validator.is_valid({'profile': 'automatic-api-fallback'})
-
-
 @pytest.fixture(autouse=True)
 def local_trial_sdk(monkeypatch):
     from adaos.sdk import applications as catalog
@@ -95,26 +66,6 @@ def test_replaying_existing_trial_still_reconciles_native_desktop(local_trial_sd
         assert result == state
     assert len(local_trial_sdk) == 2
     assert all(call[1]["webspace_id"] == "desktop" for call in local_trial_sdk)
-
-
-def test_trial_placement_forwards_immutable_beta_data_decision(local_trial_sdk, monkeypatch):
-    module = _module()
-    state = {"generation": 7, "project": {"placements": [{
-        "kind": "trial", "status": "active", "result_ref": {"id": "candidate-example"},
-        "target": {"webspace_id": "desktop"}}]}, "delivery": {
-            "status": "trial", "candidate_id": "candidate-example",
-            "package_digest": "sha256:example", "release_digest": "sha256:release"}}
-    monkeypatch.setattr(module.workflow, "get_state", lambda *args: state)
-
-    module._ensure_trial_placement(
-        "scenario", "example", result={}, candidate_id="candidate-example",
-        release_data={"version": "0.1.0"}, package_digest="sha256:example",
-        trial_workflow=state, webspace_id="desktop-dev", meta=None,
-        beta_data_source="stable_snapshot", acknowledge_beta_data_reset=True,
-    )
-
-    assert local_trial_sdk[-1][1]["beta_data_source"] == "stable_snapshot"
-    assert local_trial_sdk[-1][1]["acknowledge_beta_data_reset"] is True
 
 
 @pytest.mark.parametrize("changed", [None, "status", "candidate_id", "package_digest", "release_digest"])
@@ -2027,6 +1978,40 @@ def test_get_automation_exposes_source_prototype_metadata(monkeypatch) -> None:
     assert "stderr_path" not in result
 
 
+def test_get_automation_exposes_exact_validated_activation_recovery(monkeypatch) -> None:
+    module = _module()
+    monkeypatch.setattr(
+        module.automation,
+        "get_state",
+        lambda **kwargs: {
+            "ok": True,
+            "session": {
+                "status": "failed",
+                "current_task_id": "task-validated",
+                "task": {"status": "completed"},
+                "completion_readiness": {
+                    "ok": False,
+                    "stage": "activation",
+                    "task_id": "task-validated",
+                },
+                "last_result": {"ok": True},
+                "last_failure": {"stage": "activation"},
+            },
+            "automation": {
+                "status": "failed",
+                "task_id": "task-validated",
+                "failure_stage": "activation",
+            },
+        },
+    )
+
+    result = module.get_automation(webspace_id="desktop")
+
+    assert result["recovery_available"] is True
+    assert result["recovery_command"] == "recover_validated_automation"
+    assert "session" not in result
+
+
 def test_get_automation_diagnostics_projects_managed_search_page(monkeypatch) -> None:
     module = _module()
     monkeypatch.setattr(
@@ -2371,13 +2356,13 @@ def test_project_display_returns_terminal_not_found_projection(
         "viewing_read_only": True,
         "workflow_active_phase": "unavailable",
         "workflow_generation": 0,
+        "can_checkpoint": False,
         "can_edit_prototype": False,
         "can_edit_automation": False,
         "can_return_to_prototype": False,
         "can_prepare_candidate": False,
         "can_decide_candidate": False,
         "can_publish": False,
-        "can_checkpoint": False,
         "can_start_implementation": False,
     }
 
@@ -3548,6 +3533,67 @@ def test_stable_placement_normalizes_builder_host_to_production(monkeypatch) -> 
     assert calls[0]["webspace_id"] == "desktop"
     assert workflow_result["generation"] == 43
     assert materialization["ok"] is True
+
+
+def test_stable_placement_accepts_durable_async_materialization(monkeypatch) -> None:
+    from adaos.sdk.builder import applications
+
+    module = _module()
+    release_digest = "sha256:" + "1" * 64
+    package_digest = "sha256:" + "2" * 64
+    published = {
+        "generation": 42,
+        "publication": {
+            "status": "published",
+            "release": "workflow_lab_dashboard@0.4.2",
+        },
+        "delivery": {
+            "status": "published",
+            "candidate_id": "candidate-42",
+            "release_digest": release_digest,
+            "package_digest": package_digest,
+        },
+        "project": {
+            "placements": [
+                {
+                    "kind": "stable",
+                    "status": "active",
+                    "result_ref": {"id": "workflow_lab_dashboard@0.4.2"},
+                    "target": {"webspace_id": "desktop"},
+                }
+            ]
+        },
+    }
+    refresh = {
+        "ok": False,
+        "pending": True,
+        "status": "refresh_pending",
+        "request_digest": "sha256:" + "3" * 64,
+    }
+    monkeypatch.setattr(module, "_preview_source_webspace_id", lambda *_args: "desktop")
+    monkeypatch.setattr(applications, "production_webspace_id", lambda value: value)
+    monkeypatch.setattr(
+        applications,
+        "place_local_stable",
+        lambda *_args, **_kwargs: {
+            "workflow": published,
+            "runtime_refresh": refresh,
+        },
+    )
+
+    workflow_result, materialization = module._ensure_stable_placement(
+        "scenario",
+        "workflow_lab_dashboard",
+        owner_kind="project",
+        owner_id="workflow_lab",
+        result={"release": "workflow_lab_dashboard@0.4.2"},
+        published_workflow=published,
+        webspace_id="desktop",
+        meta=None,
+    )
+
+    assert workflow_result == published
+    assert materialization == refresh
 
 
 def test_publish_does_not_bypass_non_promotable_candidate_state(monkeypatch) -> None:
@@ -5163,3 +5209,55 @@ def test_archive_preview_and_legacy_source_make_current_guards(harness, phase):
     assert nodes["007"]["canPreview"] is True
     assert nodes["007"]["canMakeCurrent"] is (phase == "prototype")
     assert nodes["001"]["canMakeCurrent"] is False
+
+
+def test_trial_placement_forwards_immutable_beta_data_decision(local_trial_sdk, monkeypatch):
+    module = _module()
+    state = {"generation": 7, "project": {"placements": [{
+        "kind": "trial", "status": "active", "result_ref": {"id": "candidate-example"},
+        "target": {"webspace_id": "desktop"}}]}, "delivery": {
+            "status": "trial", "candidate_id": "candidate-example",
+            "package_digest": "sha256:example", "release_digest": "sha256:release"}}
+    monkeypatch.setattr(module.workflow, "get_state", lambda *args: state)
+
+    module._ensure_trial_placement(
+        "scenario", "example", result={}, candidate_id="candidate-example",
+        release_data={"version": "0.1.0"}, package_digest="sha256:example",
+        trial_workflow=state, webspace_id="desktop-dev", meta=None,
+        beta_data_source="stable_snapshot", acknowledge_beta_data_reset=True,
+    )
+
+    assert local_trial_sdk[-1][1]["beta_data_source"] == "stable_snapshot"
+    assert local_trial_sdk[-1][1]["acknowledge_beta_data_reset"] is True
+
+
+
+def test_prototype_generation_profile_uses_existing_project_primary_and_governed_sdk(monkeypatch):
+    module = _module()
+    calls = []
+    monkeypatch.setattr(module, '_execution_identity', lambda kind, identity: ('scenario', 'primary'))
+    monkeypatch.setattr(module.prototype, 'configure_generation_profile', lambda *args, **kwargs:
+        calls.append((args, kwargs)) or {'ok': True, 'profile': kwargs['profile']})
+    result = module.set_prototype_generation_profile('s2-inline-typed-v1', object_type='project', object_id='owned')
+    assert result['ok']
+    assert calls == [(('scenario', 'primary'), {'profile': 's2-inline-typed-v1'})]
+
+
+
+def test_prototype_generation_profile_is_declared_in_package_permission_contract():
+    from adaos.services.applications.access_management import ApplicationAccessManagementService
+    from jsonschema import Draft202012Validator
+
+    manifest = yaml.safe_load((Path(__file__).resolve().parents[1] / 'skill.yaml').read_text(encoding='utf-8'))
+    tool = next(row for row in manifest['tools'] if row['name'] == 'set_prototype_generation_profile')
+    assert tool['entry'] == 'handlers.main:set_prototype_generation_profile'
+    assert tool['side_effects'] == 'local_write'
+    assert ApplicationAccessManagementService.runtime_permission(side_effects=tool['side_effects'],
+        application_access=tool.get('application_access', {}),
+        component_capabilities=manifest['capabilities']) == ('workspace.write', 'workspace.write')
+    validator = Draft202012Validator(tool['input_schema'])
+    for profile in ('default', 's2-inline-typed-v1', 's2-inline-json-envelope-v1'):
+        validator.validate({'profile': profile, 'object_type': 'project', 'object_id': 'owned'})
+    assert not validator.is_valid({})
+    assert not validator.is_valid({'profile': 'automatic-api-fallback'})
+

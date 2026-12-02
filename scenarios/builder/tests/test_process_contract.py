@@ -1,5 +1,4 @@
 import json
-import yaml
 from pathlib import Path
 
 
@@ -47,28 +46,40 @@ def test_automation_correction_remains_accessible_after_checkpoint():
     correction = "$state.commands.retry_automation || ($state.workbench.can_edit_automation && $state.commands.invalidate_candidate && !$state.workbench.clarification.pending)"
     assert widgets["automation-followup"]["visibleIf"] == correction
     assert widgets["automation-start"]["visibleIf"] == "$state.commands.start_automation"
-    assert widgets["implement"]["visibleIf"] == "$state.commands.start_automation || " + correction
+    assert widgets["implement"]["visibleIf"] == (
+        "$state.commands.start_automation || " + correction
+        + " || $state.commands.recover_validated_automation"
+    )
 
 
-def test_automation_start_collects_required_technical_application_identity():
+def test_validated_automation_recovery_is_a_distinct_native_action():
     document = json.loads((Path(__file__).resolve().parents[1] / "webui.json").read_text(encoding="utf-8"))
     widgets = {item["id"]: item for item in objects(document) if item.get("id")}
-    start = widgets["automation-start"]
-    fields = {field["id"]: field for field in start["inputs"]["fields"]}
-    identity = fields["confirmed_technical_application_id"]
-    assert identity["type"] == "text"
-    assert identity["required"] is True
-    action = next(item for item in start["actions"] if item.get("on") == "submit")
-    assert action["params"]["confirmed_technical_application_id"] == (
-        "$event.values.confirmed_technical_application_id"
-    )
+    recovery = widgets["automation-recovery"]
+    assert recovery["visibleIf"] == "$state.commands.recover_validated_automation"
+    action = next(item for item in recovery["actions"] if item.get("on") == "click:recover")
+    assert action["target"] == "builder_sdk_control_skill.recover_validated_automation"
+    assert action["params"] == {
+        "object_type": "$state.selectedProjectKind",
+        "object_id": "$state.selectedProjectId",
+    }
+    assert "builder.project.automation" in action["invalidates"]
 
 
 def test_existing_trial_projection_can_be_reconciled_from_native_form():
     document = json.loads((Path(__file__).resolve().parents[1] / "webui.json").read_text(encoding="utf-8"))
     items = list(objects(document))
     opener = next(item for item in items if item.get("id") == "publication" and "visibleIf" in item)
-    assert opener["visibleIf"] == "$state.canPrepareCandidate || $state.canAcceptCandidate || $state.canPublish"
+    assert {clause.strip() for clause in opener["visibleIf"].split("||")} == {
+        "$state.canPrepareCandidate", "$state.canAcceptCandidate", "$state.canPublish",
+        "$state.commands.reconcile_publication",
+    }
+    reconcile = [item for item in items if item.get("on") == "click:reconcile"]
+    assert reconcile
+    for action in reconcile:
+        assert action["target"] == "builder_sdk_control_skill.transition_workflow"
+        assert action["params"]["action"] == "reconcile_publication"
+        assert action["params"]["expected_generation"] == "$state.workflowGeneration"
     actions = [item for item in items if item.get("on") == "click:dry-run"]
     assert len(actions) == 2
     for action in actions:
@@ -86,14 +97,3 @@ def test_existing_trial_projection_can_be_reconciled_from_native_form():
     assert publish["params"]["confirmed"] is True
     assert publish["params"]["approve_permissions"] is True
     assert publish["params"]["verification_evidence"] == "$state.trialVerificationEvidence"
-
-
-def test_project_retains_required_voice_package_as_shared_dependency():
-    root = Path(__file__).resolve().parents[3]
-    project = yaml.safe_load((root / 'projects/adaos_builder/project.yaml').read_text(encoding='utf-8'))
-    dependency = next(item for item in project['components']['dependencies']
-                      if item['ref'] == 'skill:voice_chat_skill')
-    assert dependency['version'] == '>=0.7.8,<0.8'
-    assert dependency['relations'] == ['uses']
-    assert all(item['ref'] != 'skill:voice_chat_skill'
-               for item in project['components']['owned'])

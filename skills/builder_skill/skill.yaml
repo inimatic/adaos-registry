@@ -1,5 +1,5 @@
 name: builder_skill
-version: 0.4.78
+version: 0.4.77
 description: Rapid prototyping Builder skill for creating and editing scenario UI
   drafts from voice or text dialog.
 entry: handlers/main.py
@@ -16,7 +16,7 @@ runtime:
       schema: adaos.skill.activation_assessment.v1
       assessor: builder.compiler
       classification: event_subscriber
-      handler_digest: sha256:5fd947068e9bb979ef2a812fbdd71df9a36b4869cc02dc690c144d242626af1b
+      handler_digest: sha256:fdf4d8cacaa1963258fc6ce1d55a95b177bdba2b4d232417fc77ad7eb8060601
       observed_subscriptions:
       - builder.pending_action.response
       declared_subscriptions:

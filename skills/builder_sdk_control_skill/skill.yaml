@@ -1,5 +1,5 @@
 name: builder_sdk_control_skill
-version: 0.2.34
+version: 0.2.38
 description: SDK-only backend for the functional Builder DEV scenario.
 capabilities:
 - ai.inference
@@ -21,11 +21,11 @@ runtime:
       schema: adaos.skill.activation_assessment.v1
       assessor: builder.compiler
       classification: tool_only
-      handler_digest: sha256:97f4c5ea6fe7e6af80103ffdd2847101fc1b67de335dfe78e7ae0e674e662136
+      handler_digest: sha256:04d69a480655202007ca24d52e9dd679d7169b48862525fdfe7d2bffa1874f0b
       observed_subscriptions: []
       declared_subscriptions: []
       dynamic_subscription_count: 0
-      tool_count: 90
+      tool_count: 96
       reasons:
       - tool_invocation_can_import_handler_on_demand
 default_tool: get_state
@@ -2354,6 +2354,8 @@ tools:
       verification_evidence:
         type: object
         description: Release-bound Builder Final Verification evidence.
+      webspace_id:
+        type: string
       beta_data_source:
         type: string
         enum:
@@ -2364,6 +2366,34 @@ tools:
       acknowledge_beta_data_reset:
         type: boolean
         description: Explicit acknowledgement when Stable replaces retained Beta writes.
+  output_schema:
+    type: object
+- name: place_project_trial
+  description: Place the exact Project Trial in a selected production Workspace with
+    an explicit Beta data source.
+  entry: handlers.main:place_project_trial
+  side_effects: local_write
+  timeout_seconds: 300
+  input_schema:
+    type: object
+    properties:
+      object_type:
+        type: string
+        enum:
+        - project
+      object_id:
+        type: string
+        minLength: 1
+      beta_data_source:
+        type: string
+        enum:
+        - continue_beta
+        - stable_snapshot
+        - empty
+      acknowledge_beta_data_reset:
+        type: boolean
+      target_webspace_id:
+        type: string
       webspace_id:
         type: string
   output_schema:
@@ -2560,7 +2590,8 @@ tools:
   output_schema:
     type: object
 - name: select_data_profile
-  description: Switch this Webspace Preview to one Project data profile and rematerialize its pinned UI revision.
+  description: Switch this Webspace Preview to one Project data profile and rematerialize
+    its pinned UI revision.
   entry: handlers.main:select_data_profile
   side_effects: local_write
   input_schema:
@@ -2589,6 +2620,114 @@ tools:
     required:
     - profile_id
     - expected_generation
+  output_schema:
+    type: object
+- name: get_ui_studio
+  description: Read the latest isolated typed UI experiment for the selected project.
+  entry: handlers.main:get_ui_studio
+  side_effects: none
+  input_schema:
+    type: object
+    properties:
+      object_type:
+        type: string
+        enum:
+        - project
+        - scenario
+      object_id:
+        type: string
+        minLength: 1
+  output_schema:
+    type: object
+- name: create_ui_studio_benchmark
+  description: Compile and evaluate the Small Cities UI benchmark without changing
+    its accepted revision.
+  entry: handlers.main:create_ui_studio_benchmark
+  side_effects: local_write
+  input_schema:
+    type: object
+    properties:
+      object_type:
+        type: string
+        enum:
+        - project
+        - scenario
+      object_id:
+        type: string
+        minLength: 1
+  output_schema:
+    type: object
+- name: propose_ui_studio
+  description: Use an ordinary configured LLM to propose compact UI intent; Codex
+    is not involved.
+  entry: handlers.main:propose_ui_studio
+  side_effects: external_write
+  input_schema:
+    type: object
+    properties:
+      object_type:
+        type: string
+        enum:
+        - project
+        - scenario
+      object_id:
+        type: string
+        minLength: 1
+      prompt:
+        type: string
+        minLength: 1
+        maxLength: 8000
+      model:
+        type: string
+        minLength: 1
+      reasoning_effort:
+        type: string
+        enum:
+        - low
+        - medium
+        - high
+        - xhigh
+        default: medium
+    required:
+    - prompt
+    - model
+  output_schema:
+    type: object
+- name: select_ui_studio_option
+  description: Select one passed UI Studio alternative without changing project source.
+  entry: handlers.main:select_ui_studio_option
+  side_effects: local_write
+  input_schema:
+    type: object
+    properties:
+      experiment_id:
+        type: string
+        pattern: ^UIX-[A-F0-9]{12}$
+      option_id:
+        type: string
+        minLength: 1
+    required:
+    - experiment_id
+    - option_id
+  output_schema:
+    type: object
+- name: preview_ui_studio
+  description: Stage one passed UI experiment and show its exact EXP revision in paired
+    Preview.
+  entry: handlers.main:preview_ui_studio
+  side_effects: ui_navigation
+  input_schema:
+    type: object
+    properties:
+      experiment_id:
+        type: string
+        pattern: ^UIX-[A-F0-9]{12}$
+      option_id:
+        type: string
+      webspace_id:
+        type: string
+    required:
+    - experiment_id
   output_schema:
     type: object
 data_routes:
@@ -3473,7 +3612,7 @@ data_routes:
   guard_visibility:
     degraded_state: publication history is stale
     metric: data_route.builder_changes_read
-updated_at: '2026-11-06T21:38:00+00:00'
+updated_at: '2026-11-18T03:30:00+00:00'
 compatibility:
   adaos_core:
     min_version: 0.1.1002+6139.cdc1a0cfc

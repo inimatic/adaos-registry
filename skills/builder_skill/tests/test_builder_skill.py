@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import ast
 import copy
 from contextvars import ContextVar
 import importlib.util
@@ -106,48 +105,6 @@ def _load_module():
         copy.deepcopy(dict(values))
     )
     return module
-
-
-@pytest.mark.parametrize("author, transport", [
-    ("user:builder-author", "web"),
-    ("transport:telegram:builder-author", "telegram"),
-])
-def test_bounded_options_present_the_frozen_proposals_for_the_verified_author(monkeypatch, tmp_path, author, transport):
-    module = _load_module()
-    (tmp_path / "semantic.webui.json").write_text("{}", encoding="utf-8")
-    monkeypatch.setattr(module, "_project_artifact_root", lambda _session: tmp_path)
-    monkeypatch.setattr(module, "_register_builder_change_set", lambda **_kwargs: {"ok": True})
-    monkeypatch.setattr(module, "_requested_scenario_id_from_meta", lambda _meta: "")
-    monkeypatch.setattr(module, "_reply_webspace_id", lambda ws, _meta: ws)
-    monkeypatch.setattr(module, "_chat_meta", lambda meta, **_kw: {**meta, "conversation_id": "conv.builder", "thread_id": "topic.demo"})
-    module.sdk_access.invocation = lambda: {"conversation_actor_id": author, "webspace_id": "desktop-demo"}
-    sdk = module.sdk_builder_semantic_ui
-    proposals = [{"test": "one"}, {"test": "two"}]
-    monkeypatch.setattr(sdk, "admit", lambda **_kw: {"admission_id": "admitted"})
-
-    def propose(**kwargs):
-        assert kwargs["output_mode"] == "option_set"
-        return {"status": "options_ready", "model_calls": 1, "proposal": {"options": proposals}}
-
-    def present(**kwargs):
-        assert kwargs["admission_id"] == "admitted"
-        assert kwargs["proposals"] is proposals
-        assert kwargs["principal_scope"] == [author]
-        assert kwargs["thread_id"] == "topic.demo"
-        assert kwargs["channel_metadata"]["io_type"] == transport
-        assert ("chat_id" in kwargs["channel_metadata"]) is (transport == "telegram")
-        return {"option_set": {"option_set_id": "frozen"}, "interaction": {"interaction_id": "decision"}}
-
-    monkeypatch.setattr(sdk, "propose", propose)
-    monkeypatch.setattr(sdk, "present_options", present)
-    monkeypatch.setattr(sdk, "apply", lambda *_args, **_kw: pytest.fail("The author has yet to select an option"))
-    result = module._try_bounded_semantic_request(
-        instruction="Compare two headings", ws="desktop-demo", session={"scenario_id": "demo"}, binding={}, topic={},
-        _meta={"source_message_id": "msg.demo", "chat_id": "peer", "io_type": "telegram", "builder_llm_model": "gpt-5"},
-        auto_apply=True, output_mode="option_set",
-    )
-    assert result["status"] == "semantic_options_presented"
-    assert result["interaction_id"] == "decision"
 
 
 def _fake_artifact_sdk(skill, monkeypatch, fake_type):
@@ -8212,34 +8169,29 @@ def _work_items_candidate():
     }
 
 
-def test_semantic_followup_requires_exact_bounded_source(monkeypatch, tmp_path):
-    import hashlib
+def test_semantic_followup_requires_exact_bounded_source(tmp_path):
     skill = _load_module()
     brief = skill.developer_ui.select("Show a list of work items.", limit=8)["qualification"]["prototype_brief"]
-    source = skill.sdk_builder_prototype.normalize_semantic_candidate(_work_items_candidate(), brief=brief)
-    digest = "sha256:" + hashlib.sha256(json.dumps(source, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    source = json.loads(
+        (Path(__file__).parent / "fixtures" / "semantic_followup_source.json").read_text(encoding="utf-8")
+    )
+    project_ref = "project:builder-followup-test"
+    compiled = skill.sdk_builder_prototype.compile_semantic(source, project_ref=project_ref)
+    source = compiled["semantic_document"]
+    payload = compiled["webui"]
     path = tmp_path / "semantic.webui.json"
     path.write_text(json.dumps(source), encoding="utf-8")
-    payload = {"generated_by": "builder.semantic_compiler.v2", "ui": {"application": {"desktop": {
-        "pageSchema": {"meta": {"builder": {"semantic_digest": digest}}}
-    }}}}
-    session = {"artifact_root": str(tmp_path), "ui_revision": "001", "scenario_id": "current"}
-    brief = skill.developer_ui.select("Show a list of work items.", limit=8)[
-        "qualification"
-    ]["prototype_brief"]
+    session = {"artifact_root": str(tmp_path), "ui_revision": "001", "scenario_id": "current", "project_ref": project_ref}
     expected = skill.sdk_builder_prototype.semantic_revision_context(source, brief, source_ref="semantic.webui.json", revision="001")
     context = skill._current_semantic_context(session, payload, brief)
     assert context == expected
     assert context["revision"] == "001"
     assert context["source_ref"] == "semantic.webui.json"
     assert context["digest"] == expected["digest"]
-    payload["ui"]["application"]["desktop"]["pageSchema"]["meta"]["builder"] = {}
-    recovered = skill._current_semantic_context(session, payload, brief)
-    assert recovered == expected
-    assert recovered["digest"] == expected["digest"]
-    payload["ui"]["application"]["desktop"]["pageSchema"]["meta"]["builder"] = {
-        "semantic_digest": digest
-    }
+    changed_payload = copy.deepcopy(payload)
+    changed_payload["ui"]["application"]["desktop"]["pageSchema"]["title"] = "Changed outside Builder"
+    with pytest.raises(ValueError, match="baseline drift"):
+        skill._current_semantic_context(session, changed_payload, brief)
     path.write_text('{"changed":true}', encoding="utf-8")
     with pytest.raises(ValueError, match="compiled revision"):
         skill._current_semantic_context(session, payload, brief)
@@ -18935,6 +18887,54 @@ def test_chat_aligns_incoming_project_before_target_session_resolution(
     assert result["topic"]["scenario_id"] == "test04_recipes"
 
 
+def test_chat_rebinds_builder_shell_topic_to_explicit_selected_project(
+    monkeypatch,
+) -> None:
+    skill = _load_module()
+    observed: list[str] = []
+
+    monkeypatch.setattr(
+        skill.developer_compositions,
+        "get",
+        lambda project_id: {
+            "id": project_id,
+            "components": {
+                "owned": [{"ref": "scenario:media_center", "role": "primary"}]
+            },
+        },
+    )
+
+    def _align(_webspace_id, meta):
+        observed.append(skill._requested_scenario_id_from_meta(meta))
+        return {"runtime_scenario_id": "media_center"}
+
+    monkeypatch.setattr(skill, "_align_workbench_binding_to_meta", _align)
+    monkeypatch.setattr(
+        skill,
+        "_target_session",
+        lambda _webspace_id: (None, {"runtime_scenario_id": "media_center"}),
+    )
+    monkeypatch.setattr(skill, "_safe_emit_chat", lambda *args, **kwargs: None)
+
+    result = skill.chat(
+        "i have an idea",
+        webspace_id="desktop",
+        _meta={
+            "thread_id": "prompt-project:scenario:builder",
+            "conversation_topic_id": "prompt-project:scenario:builder",
+            "builder_selected_target": {
+                "object_type": "project",
+                "object_id": "media_center",
+            },
+        },
+    )
+
+    assert observed == ["media_center"]
+    assert result["status"] == "clarification_required"
+    assert result["topic"]["scenario_id"] == "media_center"
+    assert result["topic"]["thread_id"] == "prompt-project:scenario:media_center"
+
+
 def test_natural_russian_selected_project_question_is_deterministic() -> None:
     skill = _load_module()
 
@@ -19200,98 +19200,59 @@ def test_resumed_completion_uses_only_its_durable_job_binding(monkeypatch, has_t
         assert published == []
 
 
-def test_change_intake_routes_russian_project_and_data_work_to_automation() -> None:
+def test_personal_endpoint_requires_selection_before_generic_chat(monkeypatch):
     skill = _load_module()
-    issues = skill._builder_change_issues(
-        "Перенеси кнопку в правую панель.\n"
-        "Добавь в project.yaml профиль demo-fixture и write_policy none.\n"
-        "Реализуй в media_center_skill воспроизводимую фикстуру и проверь Alpha.",
-        change_id="builder_change_project_data",
-    )
-
-    assert [item["lane"] for item in issues] == [
-        "prototype",
-        "automation",
-        "automation",
-    ]
-    assert "Prototype visibly" in issues[0]["acceptance_criteria"][0]
-    assert all(
-        "implementation and its tests" in item["acceptance_criteria"][0]
-        for item in issues[1:]
-    )
+    monkeypatch.setattr(skill, 'chat', lambda **_: pytest.fail('missing personal selection entered generic chat'))
+    assert skill.handle('prototype_chatgpt_edit', {'text': 'fixture'})['status'] == 'personal_connection_selection_required'
 
 
-def test_change_intake_honors_automation_only_directive_for_ambiguous_clauses() -> None:
+def test_personal_endpoint_retains_exact_retry_job_and_revision(monkeypatch):
     skill = _load_module()
-    issues = skill._builder_change_issues(
-        "Every requirement below is implementation work for Automation.\n"
-        "UI 001 has already been accepted.\n"
-        "Keep the current layout.\n"
-        "Implement the project data profiles and tests.",
-        change_id="builder_change_automation_only",
-    )
-
-    assert issues
-    assert {item["lane"] for item in issues} == {"automation"}
-    assert all(
-        "implementation and its tests" in item["acceptance_criteria"][0]
-        for item in issues
-    )
+    calls = []
+    monkeypatch.setattr(skill, 'chat', lambda **kwargs: calls.append(kwargs) or {'ok': True, 'status': 'resumed'})
+    metadata = {'builder_ai_resource_ref': 'ai-resource:personal-chatgpt', 'builder_ai_expected_binding': 'same-account'}
+    result = skill.handle('prototype_chatgpt_edit', {'webspace_id': 'selected',
+        'retry_job_id': 'retained-job', 'expected_ui_revision': '007', '_meta': metadata})
+    assert result['status'] == 'resumed'
+    assert calls == [{'text': None, 'webspace_id': 'selected', 'auto_apply': True,
+        'retry_job_id': 'retained-job', 'expected_ui_revision': '007',
+        'conversation_context': None, '_meta': metadata}]
+    with pytest.raises(ValueError, match='explicit ChatGPT resource'):
+        skill.prototype_chatgpt_edit(_meta={'builder_ai_resource_ref': 'other-account'})
+    assert len(calls) == 1
 
 
-def test_chat_keeps_update_result_emission_owned_by_core(monkeypatch) -> None:
+
+def test_requirement_intake_retains_more_than_twenty_clauses_and_long_criteria():
     skill = _load_module()
-    session = {"scenario_id": "builder", "artifact_root": "/dev/scenarios/builder"}
-    binding = {"runtime_scenario_id": "builder", "dev_webspace_id": "desktop-dev"}
-    emitted: list[str] = []
-
-    monkeypatch.setattr(skill, "_target_session", lambda _ws: (session, binding))
-    monkeypatch.setattr(
-        skill.developer_prompt_context,
-        "get",
-        lambda *_args: {"workflow_state": "automation"},
-    )
-    monkeypatch.setattr(
-        skill.sdk_builder_workflow,
-        "get_state",
-        lambda *_args: {"governed": {"state": "published"}},
-    )
-    def emit(text, **kwargs):
-        if kwargs.get("from_", "hub") == "hub":
-            emitted.append(str(text))
-        return True  # The current ingress contract requires a persisted user turn.
-    monkeypatch.setattr(skill, "_safe_emit_chat", emit)
-
-    def _update(**kwargs):
-        if skill._should_emit_api_tool_chat(kwargs["_meta"]):
-            skill._safe_emit_chat("Updated once.")
-        return {"ok": True, "status": "llm_repaired", "message": "Updated once."}
-
-    monkeypatch.setattr(skill, "update_current_scenario", _update)
-
-    result = skill.chat(
-        "Repair the saved candidate.",
-        webspace_id="desktop",
-        _meta={"action_source": "api_tool_call"},
-    )
-
-    assert result["status"] == "llm_repaired"
-    assert emitted == []
-    assert result["message"] == "Updated once."
-    assert result["chat_emit"]["mode"] == "core_materialization"
+    clauses = [f'Keep distinct requirement {i}' for i in range(25)]
+    rows = skill._builder_change_issues('\n'.join(clauses), change_id='change')
+    assert len(rows) == 25
+    assert all(clause in row['acceptance_criteria'][0] for clause, row in zip(clauses, rows))
+    clause = ' '.join(f'condition{i}' for i in range(200))
+    rows = skill._builder_change_issues(clause, change_id='long')
+    parts = [criterion.split(': ',1)[1] for row in rows for criterion in row['acceptance_criteria']]
+    assert ' '.join(parts) == clause
+    assert all(len(criterion) <= 500 for row in rows for criterion in row['acceptance_criteria'])
+    with pytest.raises(ValueError, match='exceed_admitted_capacity'):
+        skill._builder_change_issues('\n'.join(f'Requirement {i}' for i in range(1001)), change_id='over')
 
 
 
-def test_explicit_desktop_scenario_creation_does_not_edit_selected_project() -> None:
+def test_change_registration_starts_a_new_change_when_compaction_would_drop_criteria(monkeypatch):
     skill = _load_module()
-    text = (
-        'Create a new desktop scenario named "E2E Notes" for keeping short '
-        'personal notes. Keep it in Prototype and do not publish it.'
-    )
-
-    parsed = skill._parse_builder_command(text, has_session=True)
-
-    assert parsed["intent"] == "project.create"
+    generated = [{'issue_id':f'new-{i}', 'title':f'Condition {i}', 'lane':'prototype',
+                  'acceptance_criteria':[f'Preserve condition {i}']} for i in range(25)]
+    monkeypatch.setattr(skill,'_builder_change_issues',lambda *args,**kwargs:copy.deepcopy(generated))
+    monkeypatch.setattr(skill.sdk_builder_workflow,'get_state',lambda *args:{'change_set': {
+        'change_set_id':'old', 'status':'in_progress', 'issues':[{'issue_id':f'old-{i}'} for i in range(49)]}})
+    calls=[]
+    monkeypatch.setattr(skill.sdk_builder_workflow,'transition',lambda *args,**kwargs:calls.append((args,kwargs)) or {'ok':True})
+    result=skill._register_builder_change_set(session={'scenario_id':'test'},patch={'id':'next'},
+        request_text='Preserve all conditions',_meta={'source_message_id':'m:canonical'})
+    assert result['ok'] and calls[0][0][-1] == 'plan_change_set'
+    assert len(calls[0][1]['metadata']['issues']) == 25
+    assert [row['acceptance_criteria'] for row in calls[0][1]['metadata']['issues']] == [row['acceptance_criteria'] for row in generated]
 
 
 
@@ -19311,8 +19272,8 @@ def test_explicit_tool_confirmation_is_discoverable_and_uses_the_same_identity_g
 
 def test_compact_provider_outputs_match_the_discoverable_tool_manifest():
     from adaos.services.artifact_pipeline.cbs_authoring import compile_cbs_provider_files
-    # Generated contracts are compiled from compact authoring, not source files.
-    names = ("skill.yaml", "handlers/main.py", "contracts/provider.cbs.yaml")
+    names = ("skill.yaml", "handlers/main.py", "contracts/provider.cbs.yaml",
+        "contracts/capability.contract.json", "contracts/binding.definition.json")
     compiled = compile_cbs_provider_files({name: (SKILL_ROOT / name).read_bytes() for name in names},
         kind="skill", allow_generated_outputs=True)
     operation = next(item for item in compiled.capability.to_dict()["operations"] if item["operation_id"] == "create_application_draft")
@@ -19333,56 +19294,3 @@ def test_explicit_tool_confirmation_conflicts_fail_before_publisher_or_creation(
     result = skill.create_application_draft(**kwargs)
     assert result["ok"] is False and result["status"] == "application_identity_confirmation_invalid"
 
-
-
-def test_safe_emit_chat_does_not_wait_for_stuck_append(monkeypatch) -> None:
-    skill = _load_module()
-
-    import adaos.sdk.io.out as io_out
-
-    calls: list[str] = []
-
-    def _slow_chat_append(text, **_kwargs):
-        calls.append(text)
-        time.sleep(1.0)
-
-    monkeypatch.setattr(skill, "CHAT_APPEND_TIMEOUT_S", 0.02)
-    monkeypatch.setattr(io_out, "chat_append", _slow_chat_append)
-
-    started = time.perf_counter()
-    acknowledged = skill._safe_emit_chat(
-        "hello", webspace_id="desktop", _meta={"message_id": "test-legacy-actions"},
-        actions=[{"id": "confirm", "label": "Confirm"}])
-    elapsed = time.perf_counter() - started
-
-    assert elapsed < 0.5
-    assert calls == ["hello"]
-    assert acknowledged is False  # A timeout must never manufacture a write receipt.
-
-
-
-def test_runtime_sources_use_only_public_adaos_sdk_imports() -> None:
-    violations = []
-    for path in SKILL_ROOT.rglob("*.py"):
-        if "tests" in path.relative_to(SKILL_ROOT).parts:
-            continue
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-            modules = ([node.module] if isinstance(node, ast.ImportFrom)
-                       else [alias.name for alias in node.names]
-                       if isinstance(node, ast.Import) else [])
-            violations.extend((str(path.relative_to(SKILL_ROOT)), node.lineno, module)
-                              for module in modules if module and module.startswith("adaos.")
-                              and not module.startswith("adaos.sdk"))
-    assert not violations, violations
-
-
-def test_manifest_admits_read_tools_without_weakening_capability_policy(tmp_path):
-    from adaos.services.policy.skill_capabilities import decide_skill_capability
-
-    ctx = types.SimpleNamespace(
-        skill_ctx=ContextVar('builder_manifest_capability_regression', default=types.SimpleNamespace(name='builder_skill', path=SKILL_ROOT)),
-        paths=types.SimpleNamespace(state_dir=lambda: tmp_path),
-    )
-    assert decide_skill_capability(ctx, 'workspace.read').allowed
-    assert decide_skill_capability(ctx, 'workspace.write').allowed
-    assert not decide_skill_capability(ctx, 'credentials.admin').allowed

@@ -36,6 +36,15 @@ def test_model_and_account_use_selected_sdk_preferences_without_file_fallback():
     assert calls == [('scenario', 'selected-scene')] * 2
 
 
+def test_explicit_model_selection_is_not_replaced_by_saved_personal_profile():
+    profile = {'resource_ref': 'ai-resource:personal-chatgpt', 'binding_ref': 'saved-binding',
+        'subscription_output_policy': 'provider_default', 'model': 'saved-personal-model'}
+    env = helpers('_personal_turn_metadata', _builder_prompt_state=lambda session: {'llm_profile': profile})
+    explicit = {'builder_llm_model': 'explicit-root-model'}
+    assert env['_personal_turn_metadata']({'scenario_id': 'selected'}, explicit) == explicit
+    assert explicit == {'builder_llm_model': 'explicit-root-model'}
+
+
 def test_invalid_sdk_preferences_refuse_instead_of_selecting_old_source_api_profile():
     env = helpers('_builder_prompt_state',
         _chat_project_ref=lambda **kwargs: ('scenario', 'selected-scene'),
