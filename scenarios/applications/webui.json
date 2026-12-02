@@ -503,6 +503,12 @@
                                     "params": {
                                         "modalId": "review-application-updates"
                                     }
+                                },
+                                {
+                                    "type": "callHost",
+                                    "target": "applications.release_link.install",
+                                    "on": "click:install-release-link",
+                                    "params": {}
                                 }
                             ],
                             "area": "catalog",
@@ -516,6 +522,13 @@
                                         "kind": "primary",
                                         "label": "Review updates",
                                         "label_i18n": "widgets.catalog-update-actions.review.label"
+                                    },
+                                    {
+                                        "icon": "link-outline",
+                                        "id": "install-release-link",
+                                        "kind": "secondary",
+                                        "label": "Install by link",
+                                        "label_i18n": "dashboard.release.install_link"
                                     }
                                 ],
                                 "variant": "toolbar"
@@ -2426,92 +2439,19 @@
                         {
                             "area": "workspace",
                             "dataSource": {
-                                "kind": "static",
-                                "value": "$state.finalizePendingTask"
-                            },
-                            "id": "finalize-submission-progress",
-                            "inputs": {
-                                "labels": {
-                                    "adopt_configuration": "Apply configuration",
-                                    "adopt_configuration_i18n": "applications.progress.adopt_configuration",
-                                    "failed": "Could not complete the transition",
-                                    "failed_i18n": "applications.progress.failed",
-                                    "protect_and_adopt_data": "Preserve and adopt data",
-                                    "protect_and_adopt_data_i18n": "applications.progress.protect_and_adopt_data",
-                                    "publish_verify": "Publish and verify Stable",
-                                    "publish_verify_i18n": "applications.progress.publish_verify",
-                                    "queued": "Preparing the transition",
-                                    "queued_i18n": "applications.progress.queued",
-                                    "running": "Accepting Beta into Stable",
-                                    "running_i18n": "applications.progress.running",
-                                    "unknown": "The transition needs attention",
-                                    "unknown_i18n": "applications.progress.unknown"
-                                }
-                            },
-                            "title": "Accepting Beta into Stable",
-                            "title_i18n": "applications.progress.title",
-                            "type": "feedback.taskProgress",
-                            "visibleIf": "($state.dashboardSection == 'dashboard') && (($state.finalizeSubmitted && $state.finalizeContext.application_id == $state.selectedApplicationId && $state.detailApplicationId == $state.selectedApplicationId && $state.finalizeContext.release_digest == $state.dashboardRuntimeReleaseDigest) && !$state.finalizeError.message && !($state.finalizeSubmitted && $state.finalizeContext.application_id == $state.selectedApplicationId && $state.detailApplicationId == $state.selectedApplicationId && $state.finalizeContext.release_digest == $state.dashboardRuntimeReleaseDigest && $state.finalizeObserved.operation.operation_id == $state.finalizeOperation.operation.operation_id && $state.finalizeObserved.operation.application_id == $state.finalizeContext.application_id && $state.finalizeObserved.operation.plan.candidate_id == $state.finalizeContext.candidate_id && $state.finalizeObserved.operation.plan.release_digest == $state.finalizeContext.release_digest && $state.finalizeObserved.operation.task.id == $state.finalizeOperation.operation.operation_id) && !($state.finalizeOperation.operation.operation_id && $state.dashboardOperationId == $state.finalizeOperation.operation.operation_id && $state.dashboardOperationTask.id == $state.finalizeOperation.operation.operation_id))"
-                        },
-                        {
-                            "area": "workspace",
-                            "dataSource": {
-                                "kind": "static",
-                                "value": "$state.dashboardOperationTask"
+                                "kind": "stream",
+                                "params": {
+                                    "application_id": "$state.selectedApplicationId"
+                                },
+                                "receiver": "applications.operation_activity"
                             },
                             "id": "finalize-dashboard-progress",
                             "inputs": {
-                                "labels": {
-                                    "adopt_configuration": "Apply configuration",
-                                    "adopt_configuration_i18n": "applications.progress.adopt_configuration",
-                                    "failed": "Could not complete the transition",
-                                    "failed_i18n": "applications.progress.failed",
-                                    "protect_and_adopt_data": "Preserve and adopt data",
-                                    "protect_and_adopt_data_i18n": "applications.progress.protect_and_adopt_data",
-                                    "publish_verify": "Publish and verify Stable",
-                                    "publish_verify_i18n": "applications.progress.publish_verify",
-                                    "queued": "Preparing the transition",
-                                    "queued_i18n": "applications.progress.queued",
-                                    "running": "Accepting Beta into Stable",
-                                    "running_i18n": "applications.progress.running",
-                                    "unknown": "The transition needs attention",
-                                    "unknown_i18n": "applications.progress.unknown"
-                                }
+                                "collection": true
                             },
-                            "title": "Accepting Beta into Stable",
-                            "title_i18n": "applications.progress.title",
+                            "title": "Publication and finalization",
                             "type": "feedback.taskProgress",
-                            "visibleIf": "($state.dashboardSection == 'dashboard' && $state.detailApplicationId == $state.selectedApplicationId && $state.dashboardOperationAction == 'finalize' && $state.dashboardOperationTask.id && $state.dashboardOperationTask.status != 'completed') && !($state.finalizeSubmitted && $state.finalizeContext.application_id == $state.selectedApplicationId && $state.detailApplicationId == $state.selectedApplicationId && $state.finalizeContext.release_digest == $state.dashboardRuntimeReleaseDigest && $state.finalizeObserved.operation.operation_id == $state.finalizeOperation.operation.operation_id && $state.finalizeObserved.operation.application_id == $state.finalizeContext.application_id && $state.finalizeObserved.operation.plan.candidate_id == $state.finalizeContext.candidate_id && $state.finalizeObserved.operation.plan.release_digest == $state.finalizeContext.release_digest && $state.finalizeObserved.operation.task.id == $state.finalizeOperation.operation.operation_id)"
-                        },
-                        {
-                            "area": "workspace",
-                            "dataSource": {
-                                "kind": "static",
-                                "value": "$state.finalizeObserved.operation.task"
-                            },
-                            "id": "finalize-observed-progress",
-                            "inputs": {
-                                "labels": {
-                                    "adopt_configuration": "Apply configuration",
-                                    "adopt_configuration_i18n": "applications.progress.adopt_configuration",
-                                    "failed": "Could not complete the transition",
-                                    "failed_i18n": "applications.progress.failed",
-                                    "protect_and_adopt_data": "Preserve and adopt data",
-                                    "protect_and_adopt_data_i18n": "applications.progress.protect_and_adopt_data",
-                                    "publish_verify": "Publish and verify Stable",
-                                    "publish_verify_i18n": "applications.progress.publish_verify",
-                                    "queued": "Preparing the transition",
-                                    "queued_i18n": "applications.progress.queued",
-                                    "running": "Accepting Beta into Stable",
-                                    "running_i18n": "applications.progress.running",
-                                    "unknown": "The transition needs attention",
-                                    "unknown_i18n": "applications.progress.unknown"
-                                }
-                            },
-                            "title": "Accepting Beta into Stable",
-                            "title_i18n": "applications.progress.title",
-                            "type": "feedback.taskProgress",
-                            "visibleIf": "($state.dashboardSection == 'dashboard') && ($state.finalizeSubmitted && $state.finalizeContext.application_id == $state.selectedApplicationId && $state.detailApplicationId == $state.selectedApplicationId && $state.finalizeContext.release_digest == $state.dashboardRuntimeReleaseDigest && $state.finalizeObserved.operation.operation_id == $state.finalizeOperation.operation.operation_id && $state.finalizeObserved.operation.application_id == $state.finalizeContext.application_id && $state.finalizeObserved.operation.plan.candidate_id == $state.finalizeContext.candidate_id && $state.finalizeObserved.operation.plan.release_digest == $state.finalizeContext.release_digest && $state.finalizeObserved.operation.task.id == $state.finalizeOperation.operation.operation_id) && $state.finalizeObserved.operation.task.status != 'completed'"
+                            "visibleIf": "$state.selectedApplicationId"
                         },
                         {
                             "actions": [
@@ -2783,7 +2723,7 @@
                             "id": "dashboard-runtime-actions",
                             "type": "ui.actions",
                             "area": "workspace",
-                            "visibleIf": "$state.selectedApplicationId && $state.detailApplicationId == $state.selectedApplicationId && $state.dashboardSection == 'dashboard' && $state.dashboardDiagnostic",
+                            "visibleIf": "$state.selectedApplicationId && $state.detailApplicationId == $state.selectedApplicationId && $state.dashboardSection == 'dashboard' && ($state.dashboardDiagnostic || $state.dashboardRepair.eligible == true)",
                             "inputs": {
                                 "variant": "autoOverflow",
                                 "compactIconOnly": true,
@@ -3585,6 +3525,19 @@
                                             }
                                         }
                                     ]
+                                },
+                                {
+                                    "type": "callHost",
+                                    "target": "applications.release_link.share",
+                                    "on": "click:share-release",
+                                    "enabledIf": "$state.detailApplicationId == $state.selectedApplicationId && $event.actions.share_release.eligible == true",
+                                    "params": {
+                                        "application_id": "$event.actions.share_release.arguments.application_id",
+                                        "stage": "$event.actions.share_release.arguments.stage",
+                                        "release_digest": "$event.actions.share_release.arguments.release_digest",
+                                        "expected_revision": "$event.actions.share_release.arguments.expected_revision",
+                                        "version": "$event.version"
+                                    }
                                 }
                             ],
                             "area": "workspace",
@@ -3725,6 +3678,15 @@
                                         "whenKey": "release_digest"
                                     },
                                     {
+                                        "icon": "link-outline",
+                                        "id": "share-release",
+                                        "kind": "secondary",
+                                        "label": "Share by link",
+                                        "label_i18n": "dashboard.release.share_link",
+                                        "whenEquals": true,
+                                        "whenKey": "actions.share_release.eligible"
+                                    },
+                                    {
                                         "icon": "cloud-upload-outline",
                                         "id": "publish_initial_stable",
                                         "kind": "secondary",
@@ -3818,6 +3780,12 @@
                                         "key": "distribution_status",
                                         "label": "",
                                         "valueI18nPrefix": "dashboard.position.distribution."
+                                    },
+                                    {
+                                        "key": "finalization_blocker",
+                                        "label": "Stable acceptance",
+                                        "label_i18n": "dashboard.position.finalization_blocker",
+                                        "valueI18nPrefix": "dashboard.position.finalize_reason."
                                     }
                                 ],
                                 "refresh": true,
@@ -4618,7 +4586,7 @@
                                 "target": "applications.get_operation",
                                 "type": "callMcp"
                             },
-                            "enabledIf": "$state.positionMayHaveRun && $state.positionReview.operation.operation_id && !($state.positionReview.operation.status == 'succeeded' || $state.positionReview.operation.status == 'failed' || $state.positionReview.operation.status == 'cancelled')",
+                            "enabledIf": "$state.positionApplicationId == $state.selectedApplicationId && $state.detailApplicationId == $state.selectedApplicationId && $state.positionReview.operation.application_id == $state.positionApplicationId && $state.positionReview.operation.task.id == $state.positionReview.operation.operation_id && ($state.positionReview.operation.task.status == 'queued' || $state.positionReview.operation.task.status == 'running' || ($state.positionMayHaveRun && $state.positionReview.operation.status == 'planned'))",
                             "id": "position-operation-observation",
                             "intervalMs": 3000
                         },
@@ -8434,14 +8402,20 @@
                                 "id": "position-request-progress",
                                 "type": "feedback.taskProgress",
                                 "area": "main",
-                                "visibleIf": "$state.positionRequestPending == true",
-                                "title": "Checking request",
-                                "title_i18n": "dashboard.runtime.checking",
+                                "visibleIf": "$state.positionRequestPending == true || ($state.positionReview.operation.task.id && $state.positionApplicationId == $state.selectedApplicationId && $state.detailApplicationId == $state.selectedApplicationId && $state.positionReview.operation.application_id == $state.positionApplicationId && $state.positionReview.operation.task.id == $state.positionReview.operation.operation_id)",
+                                "title": "Operation state",
+                                "title_i18n": "dashboard.runtime.operation",
                                 "dataSource": {
                                     "kind": "static",
                                     "value": {
-                                        "id": "position-request",
-                                        "status": "running"
+                                        "kind": "expression",
+                                        "op": "if",
+                                        "condition": "$state.positionRequestPending",
+                                        "then": {
+                                            "id": "position-request",
+                                            "status": "running"
+                                        },
+                                        "else": "$state.positionReview.operation.task"
                                     }
                                 },
                                 "inputs": {}
@@ -8531,10 +8505,10 @@
                                             "label_i18n": "dashboard.position.version"
                                         },
                                         {
-                                            "path": "status",
-                                            "label": "Status",
-                                            "label_i18n": "dashboard.position.status",
-                                            "valueI18nPrefix": "applications.operation.status."
+                                            "path": "observed_at",
+                                            "label": "Last checked",
+                                            "label_i18n": "dashboard.position.checked_at",
+                                            "format": "datetime"
                                         },
                                         {
                                             "path": "plan.data_policy",
@@ -8594,9 +8568,10 @@
                                             "label_i18n": "dashboard.position.desktops"
                                         },
                                         {
-                                            "path": "status",
-                                            "label": "Status",
-                                            "label_i18n": "dashboard.position.status"
+                                            "path": "observed_at",
+                                            "label": "Last checked",
+                                            "label_i18n": "dashboard.position.checked_at",
+                                            "format": "datetime"
                                         },
                                         {
                                             "path": "recovery_reason",
@@ -10379,14 +10354,29 @@
                                     {
                                         "enabledIf": "$state.publicationContext.application_id && $state.publicationContext.application_id == $state.selectedApplicationId && $state.detailApplicationId == $state.selectedApplicationId && $state.publicationMayHaveRun && $state.publicationConfirmed == true && !$state.publicationIntentKey",
                                         "errorStateKey": "publicationError",
+                                        "followups": [
+                                            {
+                                                "params": {
+                                                    "publicationConfirmed": false,
+                                                    "publicationIntentKey": "",
+                                                    "publicationMayHaveRun": false
+                                                },
+                                                "type": "updateState"
+                                            },
+                                            {
+                                                "type": "closeModal"
+                                            }
+                                        ],
                                         "idempotencyKey": "auto",
                                         "idempotencyKeyStateKey": "publicationIntentKey",
                                         "on": "click:publish-beta",
                                         "params": {
                                             "application_id": "$state.publicationContext.application_id",
+                                            "background": true,
                                             "candidate_id": "$state.publicationContext.arguments.candidate_id",
                                             "expected_prerelease_digest": "$state.publicationContext.arguments.expected_prerelease_digest",
-                                            "expected_revision": "$state.publicationContext.expected_revision"
+                                            "expected_revision": "$state.publicationContext.expected_revision",
+                                            "source_webspace_id": "$client.webspaceId"
                                         },
                                         "resultStateKey": "publicationResult",
                                         "target": "applications.development.publish_prerelease",
@@ -10669,36 +10659,6 @@
                                 "area": "main",
                                 "dataSource": {
                                     "kind": "static",
-                                    "value": "$state.finalizeObserved.operation.task"
-                                },
-                                "id": "finalize-progress",
-                                "inputs": {
-                                    "labels": {
-                                        "adopt_configuration": "Apply configuration",
-                                        "adopt_configuration_i18n": "applications.progress.adopt_configuration",
-                                        "failed": "Could not complete the transition",
-                                        "failed_i18n": "applications.progress.failed",
-                                        "protect_and_adopt_data": "Preserve and adopt data",
-                                        "protect_and_adopt_data_i18n": "applications.progress.protect_and_adopt_data",
-                                        "publish_verify": "Publish and verify Stable",
-                                        "publish_verify_i18n": "applications.progress.publish_verify",
-                                        "queued": "Preparing the transition",
-                                        "queued_i18n": "applications.progress.queued",
-                                        "running": "Accepting Beta into Stable",
-                                        "running_i18n": "applications.progress.running",
-                                        "unknown": "The transition needs attention",
-                                        "unknown_i18n": "applications.progress.unknown"
-                                    }
-                                },
-                                "title": "Accepting Beta into Stable",
-                                "title_i18n": "applications.progress.title",
-                                "type": "feedback.taskProgress",
-                                "visibleIf": "($state.finalizeSubmitted && $state.finalizeContext.application_id == $state.selectedApplicationId && $state.detailApplicationId == $state.selectedApplicationId && $state.finalizeContext.release_digest == $state.dashboardRuntimeReleaseDigest && $state.finalizeObserved.operation.operation_id == $state.finalizeOperation.operation.operation_id && $state.finalizeObserved.operation.application_id == $state.finalizeContext.application_id && $state.finalizeObserved.operation.plan.candidate_id == $state.finalizeContext.candidate_id && $state.finalizeObserved.operation.plan.release_digest == $state.finalizeContext.release_digest && $state.finalizeObserved.operation.task.id == $state.finalizeOperation.operation.operation_id) && $state.finalizeObserved.operation.task.status != 'completed'"
-                            },
-                            {
-                                "area": "main",
-                                "dataSource": {
-                                    "kind": "static",
                                     "value": {
                                         "message": "Accepted into Stable. The version list updates automatically.",
                                         "message_i18n": "applications.finalize.completed"
@@ -10753,6 +10713,11 @@
                                     {
                                         "enabledIf": "$state.finalizeContext.application_id && $state.finalizeContext.application_id == $state.selectedApplicationId && $state.detailApplicationId == $state.selectedApplicationId && $state.finalizeSubmitted == true && !$state.finalizeOperation.operation.operation_id",
                                         "errorStateKey": "finalizeError",
+                                        "followups": [
+                                            {
+                                                "type": "closeModal"
+                                            }
+                                        ],
                                         "idempotencyKey": "auto",
                                         "idempotencyKeyStateKey": "finalizeIntentKey",
                                         "invalidates": [
@@ -10828,8 +10793,22 @@
                 }
             }
         },
-        "version": "0.1.97",
+        "version": "0.1.102",
         "manifest": "webui.json"
     },
-    "generated_by": "builder_skill"
+    "generated_by": "builder_skill",
+    "webio": {
+        "receivers": {
+            "applications.operation_activity": {
+                "budget": {
+                    "maxPayloadBytes": 32768,
+                    "maxPublishHz": 1,
+                    "maxSnapshotHz": 1
+                },
+                "mode": "replace",
+                "snapshotPolicy": "on_subscribe",
+                "transport": "hub"
+            }
+        }
+    }
 }

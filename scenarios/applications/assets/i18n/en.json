@@ -605,5 +605,15 @@
   "dashboard.details.command.remove": "Uninstall",
   "dashboard.details.command.delete-development": "Delete development",
   "widgets.review-actions.buttons.cancel-review.label": "Cancel",
-  "dashboard.beta.expires_at": "Beta access until"
+  "dashboard.beta.expires_at": "Beta access until",
+  "dashboard.position.checked_at": "Last checked",
+  "dashboard.position.finalization_blocker": "Stable acceptance",
+  "dashboard.position.finalize_reason.RuntimeOperationPending": "Check the current operation",
+  "dashboard.position.finalize_reason.SelectBetaBeforeFinalize": "Select this Beta first",
+  "dashboard.position.finalize_reason.RuntimeIntegrityUnavailable": "Beta failed the runtime integrity check",
+  "dashboard.position.finalize_reason.TrialHealthUnverified": "Trial health needs verification",
+  "dashboard.position.finalize_reason.TrialPackageUnavailable": "An exact Beta package is missing",
+  "dashboard.position.finalize_reason.candidate_source_unavailable": "The reviewed source snapshot is missing",
+  "dashboard.release.share_link": "Share by link",
+  "dashboard.release.install_link": "Install by link"
 }

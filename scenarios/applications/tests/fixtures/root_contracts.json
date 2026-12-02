@@ -15353,6 +15353,14 @@
           },
           "maxItems": 200,
           "uniqueItems": true
+        },
+        "background": {
+          "type": "boolean"
+        },
+        "source_webspace_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
         }
       },
       "required": [
