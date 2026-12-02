@@ -108,6 +108,48 @@ def _load_module():
     return module
 
 
+@pytest.mark.parametrize("author, transport", [
+    ("user:builder-author", "web"),
+    ("transport:telegram:builder-author", "telegram"),
+])
+def test_bounded_options_present_the_frozen_proposals_for_the_verified_author(monkeypatch, tmp_path, author, transport):
+    module = _load_module()
+    (tmp_path / "semantic.webui.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(module, "_project_artifact_root", lambda _session: tmp_path)
+    monkeypatch.setattr(module, "_register_builder_change_set", lambda **_kwargs: {"ok": True})
+    monkeypatch.setattr(module, "_requested_scenario_id_from_meta", lambda _meta: "")
+    monkeypatch.setattr(module, "_reply_webspace_id", lambda ws, _meta: ws)
+    monkeypatch.setattr(module, "_chat_meta", lambda meta, **_kw: {**meta, "conversation_id": "conv.builder", "thread_id": "topic.demo"})
+    module.sdk_access.invocation = lambda: {"conversation_actor_id": author, "webspace_id": "desktop-demo"}
+    sdk = module.sdk_builder_semantic_ui
+    proposals = [{"test": "one"}, {"test": "two"}]
+    monkeypatch.setattr(sdk, "admit", lambda **_kw: {"admission_id": "admitted"})
+
+    def propose(**kwargs):
+        assert kwargs["output_mode"] == "option_set"
+        return {"status": "options_ready", "model_calls": 1, "proposal": {"options": proposals}}
+
+    def present(**kwargs):
+        assert kwargs["admission_id"] == "admitted"
+        assert kwargs["proposals"] is proposals
+        assert kwargs["principal_scope"] == [author]
+        assert kwargs["thread_id"] == "topic.demo"
+        assert kwargs["channel_metadata"]["io_type"] == transport
+        assert ("chat_id" in kwargs["channel_metadata"]) is (transport == "telegram")
+        return {"option_set": {"option_set_id": "frozen"}, "interaction": {"interaction_id": "decision"}}
+
+    monkeypatch.setattr(sdk, "propose", propose)
+    monkeypatch.setattr(sdk, "present_options", present)
+    monkeypatch.setattr(sdk, "apply", lambda *_args, **_kw: pytest.fail("The author has yet to select an option"))
+    result = module._try_bounded_semantic_request(
+        instruction="Compare two headings", ws="desktop-demo", session={"scenario_id": "demo"}, binding={}, topic={},
+        _meta={"source_message_id": "msg.demo", "chat_id": "peer", "io_type": "telegram", "builder_llm_model": "gpt-5"},
+        auto_apply=True, output_mode="option_set",
+    )
+    assert result["status"] == "semantic_options_presented"
+    assert result["interaction_id"] == "decision"
+
+
 def _fake_artifact_sdk(skill, monkeypatch, fake_type):
     fake = fake_type.from_context()
     if hasattr(fake, "create_draft"):

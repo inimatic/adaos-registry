@@ -1,5 +1,5 @@
 name: builder_skill
-version: 0.4.75
+version: 0.4.78
 description: Rapid prototyping Builder skill for creating and editing scenario UI
   drafts from voice or text dialog.
 entry: handlers/main.py
@@ -16,7 +16,7 @@ runtime:
       schema: adaos.skill.activation_assessment.v1
       assessor: builder.compiler
       classification: event_subscriber
-      handler_digest: sha256:ab7f832a9d1462ac2adc12b0e38c661deca3f39c15d0bf3d1b3cb6b88d877277
+      handler_digest: sha256:5fd947068e9bb979ef2a812fbdd71df9a36b4869cc02dc690c144d242626af1b
       observed_subscriptions:
       - builder.pending_action.response
       declared_subscriptions:
@@ -1137,15 +1137,15 @@ conversation:
     - builder
     - buikder
     - билдер
-updated_at: '2026-11-04T09:34:31+00:00'
+updated_at: '2026-11-18T03:30:00+00:00'
 compatibility:
   adaos_core:
-    min_version: 0.1.1001+6134.0c3bea8cd
-    recorded_at: '2026-09-04T18:03:55+00:00'
-    source: skill_push
-    min_commit: 0c3bea8cd1ab57f3e660a4d4ff59a3451db1c3b2
-    min_short_commit: 0c3bea8c
-    build_date: '2026-09-04T20:59:02+03:00'
+    min_version: 0.1.1205
+    min_commit: f09e7fe4b43676c72f152ebbd0565e43fc278f79
+    min_short_commit: f09e7fe4b
+    build_date: '2026-11-18T01:49:25+03:00'
+    recorded_at: '2026-11-18T03:40:00Z'
+    source: builder_source_reconciliation_qualification
 prototype: builder_skill
 conversational:
   manifest: conversational/manifest.yaml
