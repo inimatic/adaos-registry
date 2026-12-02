@@ -1,0 +1,54 @@
+{
+  "claim_ref": "evidence-claim:application-release/6fc61a9e7fc939613190301a",
+  "claim_kind": "capability_conformance",
+  "subjects": [
+    {
+      "kind": "capability_contract",
+      "ref": "capability:voice.conversation.run",
+      "digest": "sha256:bb413af827bcbb801ac8fb7640957b04d1f120a5f2da9f32c8d2a99aa97901a0"
+    },
+    {
+      "kind": "binding_definition",
+      "ref": "binding-definition:voice.conversation.run.adaos",
+      "digest": "sha256:b1c43acc9b83ee92afb193cffedc3364d34d72d25d95abfbe5e6ca9f63e84bea"
+    }
+  ],
+  "environment": {
+    "profile_ref": "profile:local/default",
+    "profile_digest": "sha256:1bc53eb99832cc867f1494af941685379cae2e364fb4be0641d28d0b48e1750e"
+  },
+  "dependencies": [
+    {
+      "ref": "project-release:adaos_builder",
+      "observed_version": "0.3.51",
+      "fingerprint": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7"
+    }
+  ],
+  "suite_digest": "sha256:9b76e4fefcb04f8bfb54ac46f0445284de0369ce8b8a04c02e8e0cd0c42dd7df",
+  "evidence_digest": "sha256:668e9e0070973605870720cb1b2762dc2121d3fb3ef595cec78b0f90db3a0f1e",
+  "provenance": {
+    "issuer": "adaos:application-release-admission",
+    "runner": "trusted-release-validation",
+    "run_id": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7"
+  },
+  "issued_at": "2026-12-02T07:26:45+00:00",
+  "freshness": {
+    "max_age_seconds": 2592000,
+    "invalidated_by": [
+      "dependency_change",
+      "environment_change",
+      "revocation"
+    ]
+  },
+  "result": "verified",
+  "redaction": {
+    "portable": true,
+    "omitted_fields": [
+      "credentials",
+      "local_evidence_context"
+    ]
+  },
+  "portability_scope": "portable",
+  "schema": "adaos.evidence.claim.v1",
+  "claim_digest": "sha256:2d4b81b9c081b39cf4d868c68349227dd8334f5525c26bcbe8f4219b75d6e4ad"
+}

@@ -93,9 +93,9 @@
       "application_id": "adaos_builder",
       "publisher_ref": "subnet:sn_6acf0c01",
       "application_revision": 6,
-      "stable_release_digest": "sha256:c5208f1302aaee6293fb65381cd8a42ff7427d0b827aa3397a605a6cece4bae8",
-      "release_key": "adaos_builder@sha256:c5208f1302aaee6293fb65381cd8a42ff7427d0b827aa3397a605a6cece4bae8",
-      "projection_digest": "sha256:6afd08eb9f21ba7081565ce83d3ddcf325c0253d645b300ac295fa5fad2352d4"
+      "stable_release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
+      "release_key": "adaos_builder@sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
+      "projection_digest": "sha256:af605ec382b75ebe066397848d706c7ba7144188f1238b9513785293af244ded"
     },
     "notebook": {
       "application_id": "notebook",
@@ -1018,7 +1018,15 @@
       "release_digest": "sha256:c5208f1302aaee6293fb65381cd8a42ff7427d0b827aa3397a605a6cece4bae8",
       "path": "semantic/catalog/releases/adaos_builder/c5208f1302aaee6293fb65381cd8a42ff7427d0b827aa3397a605a6cece4bae8.json",
       "projection_digest": "sha256:6afd08eb9f21ba7081565ce83d3ddcf325c0253d645b300ac295fa5fad2352d4"
+    },
+    "adaos_builder@sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7": {
+      "application_id": "adaos_builder",
+      "publisher_ref": "subnet:sn_6acf0c01",
+      "version": "0.3.51",
+      "release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
+      "path": "semantic/catalog/releases/adaos_builder/f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7.json",
+      "projection_digest": "sha256:af605ec382b75ebe066397848d706c7ba7144188f1238b9513785293af244ded"
     }
   },
-  "index_digest": "sha256:a5d4403d3aff19556575bd22d7ba04c2ed3deadd8f7e0a1626fc8d561c57e385"
+  "index_digest": "sha256:8b5d41d661c5a3dab8822b39ed8fb06ba3c8a75638ea0086029c9768c43c379c"
 }
