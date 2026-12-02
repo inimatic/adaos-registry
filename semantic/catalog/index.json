@@ -23,7 +23,15 @@
       "application_revision": 3,
       "stable_release_digest": "sha256:03615f0d5b6d0d6932177dc69b72967b27a1d66829e64f8084383df899f55cf8",
       "release_key": "applications@sha256:03615f0d5b6d0d6932177dc69b72967b27a1d66829e64f8084383df899f55cf8",
-      "projection_digest": "sha256:408473fbb997678be0c677d1fcc9bc3010d75b5ce13e77f4d66ede444aff5c19"
+      "projection_digest": "sha256:408473fbb997678be0c677d1fcc9bc3010d75b5ce13e77f4d66ede444aff5c19",
+      "prerelease": {
+        "application_id": "applications",
+        "publisher_ref": "subnet:sn_6acf0c01",
+        "application_revision": 3,
+        "prerelease_release_digest": "sha256:a8fb7d958ed840d6c961af67de95403d43637a81afd144a5d9f259b0838e5c07",
+        "release_key": "applications@sha256:a8fb7d958ed840d6c961af67de95403d43637a81afd144a5d9f259b0838e5c07:prerelease",
+        "projection_digest": "sha256:606054180ed5b0102f5bd9f16e3e6dfce5619b445bf8acce786e6cd58af4401c"
+      }
     },
     "web_desktop": {
       "application_id": "web_desktop",
@@ -1026,7 +1034,15 @@
       "release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
       "path": "semantic/catalog/releases/adaos_builder/f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7.json",
       "projection_digest": "sha256:af605ec382b75ebe066397848d706c7ba7144188f1238b9513785293af244ded"
+    },
+    "applications@sha256:a8fb7d958ed840d6c961af67de95403d43637a81afd144a5d9f259b0838e5c07:prerelease": {
+      "application_id": "applications",
+      "publisher_ref": "subnet:sn_6acf0c01",
+      "version": "0.1.74",
+      "release_digest": "sha256:a8fb7d958ed840d6c961af67de95403d43637a81afd144a5d9f259b0838e5c07",
+      "path": "semantic/catalog/releases/applications/a8fb7d958ed840d6c961af67de95403d43637a81afd144a5d9f259b0838e5c07.prerelease.json",
+      "projection_digest": "sha256:606054180ed5b0102f5bd9f16e3e6dfce5619b445bf8acce786e6cd58af4401c"
     }
   },
-  "index_digest": "sha256:8b5d41d661c5a3dab8822b39ed8fb06ba3c8a75638ea0086029c9768c43c379c"
+  "index_digest": "sha256:c9da7794b6a91f6a7bff53d5b5b3d164ac83be6e0f0c504f2de38a116b419eb6"
 }
