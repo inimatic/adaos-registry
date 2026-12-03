@@ -257,21 +257,93 @@ def _requested_scenario_id_from_meta(_meta: Mapping[str, Any] | None = None) -> 
     return ""
 
 
+def _selected_target_scenario_id(_meta: Mapping[str, Any] | None = None) -> str:
+    """Resolve the scenario explicitly selected in the Builder workbench.
+
+    The Builder application itself runs as ``scenario:builder``.  Its dialog
+    transport can therefore retain the shell topic while the visible workbench
+    is editing another Project.  ``builder_selected_target`` is the explicit
+    UI selection and is the stronger authority for that shell-only topic.
+    """
+
+    if not isinstance(_meta, Mapping):
+        return ""
+    selected = _meta.get("builder_selected_target")
+    if not isinstance(selected, Mapping):
+        return ""
+    kind = str(selected.get("object_type") or "").strip()
+    identity = str(selected.get("object_id") or "").strip()
+    if not identity:
+        return ""
+    if kind == "scenario":
+        return identity
+    if kind != "project":
+        return ""
+    try:
+        composition = developer_compositions.get(identity)
+    except Exception:
+        return ""
+    primary = [
+        str(item.get("ref") or "").strip()
+        for item in composition.get("components", {}).get("owned", [])
+        if isinstance(item, Mapping) and item.get("role") == "primary"
+    ]
+    if len(primary) != 1 or not primary[0].startswith("scenario:"):
+        return ""
+    return primary[0].partition(":")[2].strip()
+
+
+def _normalize_builder_shell_target_meta(
+    _meta: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Project an explicit workbench target over the technical Builder shell.
+
+    A non-shell project topic remains authoritative and is never rewritten;
+    the existing mismatch fence will reject it.  This only repairs the
+    ``scenario:builder`` alias (or a missing topic) emitted by the host UI.
+    """
+
+    meta = dict(_meta or {})
+    selected_scenario_id = _selected_target_scenario_id(meta)
+    requested_scenario_id = _requested_scenario_id_from_meta(meta)
+    if not selected_scenario_id or requested_scenario_id not in {"", "builder"}:
+        return meta
+    prompt_topic_id = f"prompt-project:scenario:{selected_scenario_id}"
+    for key in (
+        "thread_id",
+        "conversation_thread_id",
+        "conversation_topic_id",
+        "topic_id",
+    ):
+        value = str(meta.get(key) or "").strip()
+        if not value or _scenario_id_from_prompt_topic(value) == "builder":
+            meta[key] = prompt_topic_id
+    topic = (
+        dict(meta.get("builder_topic") or {})
+        if isinstance(meta.get("builder_topic"), Mapping)
+        else {}
+    )
+    topic.update(
+        {
+            "scenario_id": selected_scenario_id,
+            "project_id": selected_scenario_id,
+            "thread_id": prompt_topic_id,
+            "topic_id": prompt_topic_id,
+        }
+    )
+    meta["builder_topic"] = topic
+    meta["builder_shell_topic_rebound"] = True
+    return meta
+
+
 def _label_conversation_target_guard(text: str, meta: Mapping[str, Any]) -> dict[str, Any] | None:
     selected = meta.get("builder_selected_target")
     if not isinstance(selected, Mapping) or not sdk_builder_semantic_ui.recognizes_request(text):
         return None
-    kind, identity = str(selected.get("object_type") or ""), str(selected.get("object_id") or "")
-    if kind == "scenario":
-        expected = identity
-    elif kind == "project":
-        composition = developer_compositions.get(identity)
-        primary = [item for item in composition["components"]["owned"] if item.get("role") == "primary"]
-        ref = str(primary[0].get("ref") or "") if len(primary) == 1 else ""
-        if not ref.startswith("scenario:"):
-            return None  # Skill-backed projects are outside this graph slice.
-        expected = ref.partition(":")[2]
-    else:
+    kind = str(selected.get("object_type") or "")
+    identity = str(selected.get("object_id") or "")
+    expected = _selected_target_scenario_id(meta)
+    if not expected:
         return None
     actual = _requested_scenario_id_from_meta(meta)
     if not expected or actual != expected:
@@ -1293,7 +1365,7 @@ def _personal_turn_metadata(session, metadata):
     meta = dict(metadata or {})
     state = _builder_prompt_state(session)
     profile = (state or {}).get('llm_profile') or {}
-    if not meta.get('builder_ai_resource_ref') and profile.get('resource_ref'):
+    if not meta.get('builder_ai_resource_ref') and not meta.get('builder_llm_model') and profile.get('resource_ref'):
         meta.update(builder_ai_resource_ref=profile['resource_ref'],
             builder_ai_expected_binding=profile.get('binding_ref'),
             builder_subscription_output_policy=profile.get('subscription_output_policy'),
@@ -11427,60 +11499,34 @@ def _active_workflow_change_id(
 
 
 _PROTOTYPE_REQUEST_MARKERS = (
-    "ui",
-    "ux",
-    "interface",
-    "layout",
-    "screen",
-    "button",
-    "field",
-    "form",
-    "table",
-    "list",
-    "card",
-    "panel",
-    "modal",
-    "drawer",
-    "label",
-    "title",
-    "интерф",
-    "экран",
-    "кноп",
-    "поле",
-    "форм",
-    "таблиц",
-    "спис",
-    "карточ",
-    "панел",
-    "окно",
-    "назван",
-    "текст",
-    "отступ",
-    "размер",
-    "скры",
-    "показ",
-    "перестав",
-    "раздел",
+    "ui", "ux", "interface", "layout", "screen", "button", "field", "form",
+    "table", "list", "card", "panel", "modal", "drawer", "label", "title",
+    "\u0438\u043d\u0442\u0435\u0440\u0444", "\u044d\u043a\u0440\u0430\u043d", "\u043a\u043d\u043e\u043f", "\u043f\u043e\u043b\u0435", "\u0444\u043e\u0440\u043c", "\u0442\u0430\u0431\u043b\u0438\u0446",
+    "\u0441\u043f\u0438\u0441", "\u043a\u0430\u0440\u0442\u043e\u0447", "\u043f\u0430\u043d\u0435\u043b", "\u043e\u043a\u043d\u043e", "\u043d\u0430\u0437\u0432\u0430\u043d", "\u0442\u0435\u043a\u0441\u0442", "\u043e\u0442\u0441\u0442\u0443\u043f",
+    "\u0440\u0430\u0437\u043c\u0435\u0440", "\u0441\u043a\u0440\u044b", "\u043f\u043e\u043a\u0430\u0437", "\u043f\u0435\u0440\u0435\u0441\u0442\u0430\u0432", "\u0440\u0430\u0437\u0434\u0435\u043b",
 )
 _AUTOMATION_REQUEST_MARKERS = (
-    "api",
-    "integration",
-    "sync",
-    "persist",
-    "database",
-    "authorization",
-    "authentication",
-    "notification",
-    "payment",
-    "интеграц",
-    "синхрон",
-    "сохран",
-    "баз",
-    "авториз",
-    "уведом",
-    "оплат",
-    "вычисл",
-    "автомат",
+    "api", "integration", "sync", "persist", "database", "authorization",
+    "authentication", "notification", "payment", "\u0438\u043d\u0442\u0435\u0433\u0440\u0430\u0446", "\u0441\u0438\u043d\u0445\u0440\u043e\u043d",
+    "\u0441\u043e\u0445\u0440\u0430\u043d", "\u0431\u0430\u0437", "\u0430\u0432\u0442\u043e\u0440\u0438\u0437", "\u0443\u0432\u0435\u0434\u043e\u043c", "\u043e\u043f\u043b\u0430\u0442", "\u0432\u044b\u0447\u0438\u0441\u043b", "\u0430\u0432\u0442\u043e\u043c\u0430\u0442",
+)
+_IMPLEMENTATION_REQUEST_MARKERS = (
+    "project.yaml", "skill.yaml", "scenario.yaml", "webui.json", "source_ref",
+    "read_policy", "write_policy", "implementation_ref", "schema", "contract",
+    "fixture", "sandbox", "profile", "core", "backend", "runtime", "version",
+    "release", "alpha", "beta", "stable", "automation", "implement", "migration",
+    "test", "\u0440\u0435\u0430\u043b\u0438\u0437", "\u0444\u0438\u043a\u0441\u0442\u0443\u0440", "\u043f\u0440\u043e\u0444\u0438\u043b", "\u043a\u043e\u043d\u0442\u0440\u0430\u043a\u0442", "\u043c\u0438\u0433\u0440\u0430\u0446",
+    "\u0432\u0435\u0440\u0441\u0438", "\u0434\u0430\u043d\u043d", "\u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a", "\u043f\u0440\u043e\u0432\u0435\u0440",
+)
+_AUTOMATION_ONLY_DIRECTIVES = (
+    "every requirement below is implementation work",
+    "all requirements below are implementation work",
+    "implementation-only",
+    "implementation only",
+    "all requirements are for automation",
+    "every requirement is for automation",
+    "\u0432\u0441\u0435 \u043f\u0443\u043d\u043a\u0442\u044b \u043d\u0438\u0436\u0435 \u044f\u0432\u043b\u044f\u044e\u0442\u0441\u044f implementation",
+    "\u0432\u0441\u0435 \u0442\u0440\u0435\u0431\u043e\u0432\u0430\u043d\u0438\u044f \u0434\u043b\u044f automation",
 )
 
 
@@ -11508,43 +11554,16 @@ def _builder_change_issue_clauses(request_text: str) -> list[str]:
     if not normalized:
         return []
     chunks = re.split(
-        r"(?:\r?\n|;\s+|(?<=[.!?])\s+(?=(?:[-*]\s+|\d+[.)]\s+|[A-ZА-ЯЁ])))",
+        r"(?:\r?\n|;\s+|(?<=[.!?])\s+(?=(?:[-*]\s+|\d+[.)]\s+|[A-Z\u0410-\u042f\u0401])))",
         normalized,
     )
     clauses: list[str] = []
     for chunk in chunks:
-        clause = re.sub(r"^\s*(?:[-*•]+|\d+[.)])\s*", "", chunk).strip()
+        clause = re.sub(r"^\s*(?:[-*\u2022]+|\d+[.)])\s*", "", chunk).strip()
         clause = " ".join(clause.split())
         if clause and clause not in clauses:
             clauses.append(clause)
     return clauses or [" ".join(normalized.split())]
-
-
-_IMPLEMENTATION_REQUEST_MARKERS = (
-    "project.yaml", "skill.yaml", "scenario.yaml", "webui.json", "source_ref",
-    "read_policy", "write_policy", "implementation_ref", "schema", "contract",
-    "fixture", "sandbox", "profile", "core", "backend", "runtime", "version",
-    "release", "alpha", "beta", "stable", "automation", "implement", "migration",
-    "test", "\u0440\u0435\u0430\u043b\u0438\u0437", "\u0444\u0438\u043a\u0441\u0442\u0443\u0440", "\u043f\u0440\u043e\u0444\u0438\u043b", "\u043a\u043e\u043d\u0442\u0440\u0430\u043a\u0442", "\u043c\u0438\u0433\u0440\u0430\u0446",
-    "\u0432\u0435\u0440\u0441\u0438", "\u0434\u0430\u043d\u043d", "\u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a", "\u043f\u0440\u043e\u0432\u0435\u0440",
-)
-
-_AUTOMATION_ONLY_DIRECTIVES = (
-    "every requirement below is implementation work",
-    "all requirements below are implementation work",
-    "implementation-only",
-    "implementation only",
-    "all requirements are for automation",
-    "every requirement is for automation",
-    "\u0432\u0441\u0435 \u043f\u0443\u043d\u043a\u0442\u044b \u043d\u0438\u0436\u0435 \u044f\u0432\u043b\u044f\u044e\u0442\u0441\u044f implementation",
-    "\u0432\u0441\u0435 \u0442\u0440\u0435\u0431\u043e\u0432\u0430\u043d\u0438\u044f \u0434\u043b\u044f automation",
-)
-
-def _builder_change_default_lane(request_text: str) -> str | None:
-    lowered = " ".join(str(request_text or "").split()).casefold()
-    if any(directive in lowered for directive in _AUTOMATION_ONLY_DIRECTIVES):
-        return "automation"
-    return None
 
 
 def _builder_change_issue_lane(clause: str) -> str:
@@ -11569,6 +11588,13 @@ def _builder_change_issue_lane(clause: str) -> str:
     # This classifier runs inside the Prototype conversation. Ambiguous work
     # remains in the safer declarative lane instead of silently starting Codex.
     return "prototype"
+
+
+def _builder_change_default_lane(request_text: str) -> str | None:
+    lowered = " ".join(str(request_text or "").split()).casefold()
+    if any(directive in lowered for directive in _AUTOMATION_ONLY_DIRECTIVES):
+        return "automation"
+    return None
 
 
 def _normalized_change_request(value: Any) -> str:
@@ -19509,7 +19535,8 @@ def _handle_help_command(
         "- «Строитель, покажи процесс»\n"
         "- «Строитель, покажи прототип/реализацию/публикацию»\n"
         "- «Строитель, ссылка на Preview»\n"
-        "Изменение: опишите требование обычным сообщением после выбора проекта."
+        "Опишите изменение обычным сообщением после выбора проекта.\n"
+        "Чтобы сравнить варианты, начните сообщение с «Покажи варианты:» и опишите изменение."
     )
     interaction_result: dict[str, Any] | None = None
     try:
@@ -21227,13 +21254,18 @@ def start(
 
 
 @tool(summary='Edit an admitted Prototype using the personal Core ChatGPT resource.', side_effects='local_write')
-def prototype_chatgpt_edit(text: str, webspace_id: str, auto_apply: bool = True,
+def prototype_chatgpt_edit(text: str | None = None, webspace_id: str | None = None,
+                          auto_apply: bool = True, retry_job_id: str | None = None,
+                          expected_ui_revision: str | None = None,
                           conversation_context: Mapping[str, Any] | None = None,
                           _meta: Mapping[str, Any] | None = None) -> dict[str, Any]:
     meta = dict(_meta or {})
-    if meta.get('builder_ai_resource_ref') != 'ai-resource:personal-chatgpt':
+    if not meta.get('builder_ai_resource_ref'):
+        return {'ok': False, 'status': 'personal_connection_selection_required', 'model_calls': 0}
+    if meta['builder_ai_resource_ref'] != 'ai-resource:personal-chatgpt':
         raise ValueError('The personal Prototype endpoint requires explicit ChatGPT resource')
     return chat(text=text, webspace_id=webspace_id, auto_apply=auto_apply,
+                retry_job_id=retry_job_id, expected_ui_revision=expected_ui_revision,
                 conversation_context=conversation_context, _meta=meta)
 
 
@@ -21265,13 +21297,21 @@ def chat(
 
     _reject_transport_corrupted_text(text, field="text")
     utterance = str(text or "").strip()
-    if (_meta or {}).get('builder_ai_resource_ref') and (_meta or {}).get('builder_semantic_edit_mode') not in {None, 'full_candidate', 'bounded_ops', 'full_document'}:
+    incoming_meta = _normalize_builder_shell_target_meta(_meta)
+    options_request = re.fullmatch(r"(?:show options|покажи варианты)\s*:\s*(.*)", utterance, re.I | re.S)
+    if options_request:
+        utterance = options_request[1].strip()
+        if not utterance:
+            message = "Опишите, для какого изменения нужны варианты." if options_request[0].lower().startswith("покажи") else "Describe the change you want to compare."
+            return {"ok": True, "status": "semantic_proposal_clarification", "message": message, "model_calls": 0}
+        incoming_meta["builder_semantic_edit_mode"] = "option_set"
+    if incoming_meta.get('builder_ai_resource_ref') and incoming_meta.get('builder_semantic_edit_mode') not in {None, 'full_candidate', 'bounded_ops', 'full_document', 'option_set'}:
         return {'ok': False, 'status': 'personal_chatgpt_requires_foreground_prototype', 'model_calls': 0}
-    target_guard = _label_conversation_target_guard(utterance, dict(_meta or {}))
+    target_guard = _label_conversation_target_guard(utterance, incoming_meta)
     record_route_phase("target_guard_ms")
     if target_guard is not None:
         return target_guard
-    context = _resolve_builder_context_for_turn(webspace_id, _meta)
+    context = _resolve_builder_context_for_turn(webspace_id, incoming_meta)
     record_route_phase("builder_context_ms")
     if context is None:
         command = _parse_builder_command(utterance, has_session=False)
@@ -21279,13 +21319,13 @@ def chat(
         return _handle_builder_context_required(
             webspace_id=webspace_id,
             command=command,
-            _meta=_meta,
+            _meta=incoming_meta,
         )
     ws = str(
-        context.get("builder_webspace_id") or _source_webspace_id(webspace_id, _meta)
+        context.get("builder_webspace_id") or _source_webspace_id(webspace_id, incoming_meta)
     ).strip()
     turn_meta = {
-        **(dict(_meta) if isinstance(_meta, Mapping) else {}),
+        **incoming_meta,
         "builder_source_webspace_id": ws,
         "builder_context": dict(context),
     }
@@ -21311,7 +21351,7 @@ def chat(
         _capture_communication_binding(ws, session, turn_meta)
     record_route_phase("conversation_topic_ms")
     turn_meta = _personal_turn_metadata(session, turn_meta)
-    if turn_meta.get('builder_ai_resource_ref') and turn_meta.get('builder_semantic_edit_mode') in {'bounded_ops', 'full_document'}:
+    if turn_meta.get('builder_ai_resource_ref') and turn_meta.get('builder_semantic_edit_mode') in {'bounded_ops', 'full_document', 'option_set'}:
         if not session:
             return {'ok': False, 'status': 'personal_chatgpt_existing_prototype_required', 'model_calls': 0}
         # Bounded edits stay on the strict Core admission route.
@@ -21320,7 +21360,8 @@ def chat(
             output_mode=turn_meta['builder_semantic_edit_mode'])
         result['route_class'] = 'D1' if result.get('model_calls') else 'D0'
         return result
-    command = _parse_builder_command(utterance, has_session=bool(session))
+    options_requested = turn_meta.get("builder_semantic_edit_mode") == "option_set"
+    command = {"intent": "semantic_options"} if options_requested else _parse_builder_command(utterance, has_session=bool(session))
     command["raw"] = utterance
     intent = str(command.get("intent") or "")
     requested_scenario_id = _requested_scenario_id_from_meta(turn_meta)
@@ -21372,6 +21413,13 @@ def chat(
         )
         if projected_message_id:
             turn_meta["source_message_id"] = projected_message_id
+    if options_requested:
+        if not session:
+            return {"ok": True, "status": "target_required", "model_calls": 0,
+                    "message": _target_required_message(binding)}
+        result = _try_bounded_semantic_request(instruction=utterance, ws=ws, session=session,
+            binding=binding, topic=topic, _meta=turn_meta, auto_apply=False, output_mode="option_set")
+        return {**result, "route_class": "D1" if result.get("model_calls") else "D0"}
     if intent == "project.list":
         return _handle_project_list_command(
             webspace_id=ws,
@@ -26972,6 +27020,35 @@ def _local_llm_job_id(session: Mapping[str, Any], instruction: str) -> str:
 def _try_bounded_semantic_request(*, instruction, ws, session, binding, topic, _meta, auto_apply, output_mode):
     """Opt-in proposal path. Core freezes the scope before the durable Root call."""
     meta = dict(_meta or {})
+    presentation = None
+    if output_mode == "option_set":
+        invocation = sdk_access.invocation() or {}
+        author = invocation.get("conversation_actor_id")
+        if not author:
+            user = sdk_access.current_user()
+            if user:
+                author = "user:" + user["id"]
+        if not author:
+            return {"ok": False, "status": "semantic_option_author_required", "model_calls": 0,
+                    "message": "Open the selected project in an authenticated Builder conversation to compare options."}
+        transport = author.split(":", 2)[1] if author.startswith("transport:") else "web"
+        messenger = transport in {"telegram", "max"}
+        reply_webspace = _reply_webspace_id(ws, meta) if messenger else invocation.get("webspace_id") or ws
+        channel = transport if messenger else "web"
+        route = transport if messenger else "voice_chat"
+        transport_fields = {"chat_id", "bot_id", "hub_id", "reply_to", "transport_thread_id", "binding_id"} if messenger else set()
+        reply_meta = {key: meta[key] for key in transport_fields | {"locale", "language", "language_code"} if key in meta}
+        reply_meta.update(io_type=channel, route_id=route)
+        chat_meta = _chat_meta(reply_meta, webspace_id=reply_webspace, session=session, binding=binding, topic_ref=topic)
+        if not chat_meta.get("conversation_id") or (messenger and not chat_meta.get("chat_id")):
+            return {"ok": False, "status": "semantic_option_conversation_required", "model_calls": 0,
+                    "message": "The authorized conversation is unavailable for presenting options."}
+        presentation = {
+            "conversation_id": chat_meta["conversation_id"], "principal_scope": [author],
+            "webspace_id": reply_webspace, "channel_id": DIALOG_CHANNEL_ID, "route_id": route,
+            "thread_id": chat_meta.get("thread_id"), "channel_metadata": chat_meta,
+            "locale": chat_meta.get("locale") or chat_meta.get("language") or chat_meta.get("language_code") or "ru",
+        }
     write_refs = meta.get('builder_semantic_write_refs')
     write_properties = meta.get('builder_semantic_write_properties')
     if 'builder_semantic_write_ref' in meta or 'builder_semantic_write_property' in meta:
@@ -27035,6 +27112,11 @@ def _try_bounded_semantic_request(*, instruction, ws, session, binding, topic, _
         for key in ("root_job_id", "request_digest", "findings", "contract_input_admission"):
             if key in prepared:
                 common[key] = prepared[key]
+        if prepared["status"] == "options_ready" and presentation is not None:
+            shown = sdk_builder_semantic_ui.present_options(project_ref=f"scenario:{scenario_id}",
+                admission_id=admission["admission_id"], proposals=prepared["proposal"]["options"], **presentation)
+            return {**common, "ok": True, "status": "semantic_options_presented",
+                    "option_set": shown["option_set"], "interaction_id": shown["interaction"]["interaction_id"]}
         if prepared["status"] != "planned":
             return {**common, "ok": True, "status": "semantic_proposal_" + prepared["status"],
                     "message": prepared.get("message") or "Specify the exact supported edit."}
@@ -29289,6 +29371,8 @@ def delete_development_skill(
 
 def handle(topic: str, payload: Mapping[str, Any] | None = None) -> dict[str, Any]:
     data = dict(payload or {})
+    if topic.endswith("prototype_chatgpt_edit"):
+        return prototype_chatgpt_edit(**data)
     if topic.endswith("start"):
         return start(**data)
     if topic.endswith("create_scenario_draft"):

@@ -29,17 +29,9 @@
       "application_id": "web_desktop",
       "publisher_ref": "subnet:sn_6acf0c01",
       "application_revision": 4,
-      "stable_release_digest": "sha256:661a2acc18125546fa351b7bfc8240a6293cfe5c107e9a4992cdb1f31758aa21",
-      "release_key": "web_desktop@sha256:661a2acc18125546fa351b7bfc8240a6293cfe5c107e9a4992cdb1f31758aa21",
-      "projection_digest": "sha256:cb3f681af4baad27ab3eb0281257301121766a37cae13680454e537e690eec34",
-      "prerelease": {
-        "application_id": "web_desktop",
-        "publisher_ref": "subnet:sn_6acf0c01",
-        "application_revision": 4,
-        "prerelease_release_digest": "sha256:fa8fe74b2040120b2a95b9a282669f41d63710cdd9bf46cadf3e2556a3dd4ff1",
-        "release_key": "web_desktop@sha256:fa8fe74b2040120b2a95b9a282669f41d63710cdd9bf46cadf3e2556a3dd4ff1:prerelease",
-        "projection_digest": "sha256:9053247578620f8cc20e82528b32c02ec590065827932980a7025d5447c0f978"
-      }
+      "stable_release_digest": "sha256:fa8fe74b2040120b2a95b9a282669f41d63710cdd9bf46cadf3e2556a3dd4ff1",
+      "release_key": "web_desktop@sha256:fa8fe74b2040120b2a95b9a282669f41d63710cdd9bf46cadf3e2556a3dd4ff1",
+      "projection_digest": "sha256:c0d9d72808917c1b9c241a3569facf22b3df25882f00ff7b8142aa9e86e1d1cd"
     },
     "subscription_status": {
       "application_id": "subscription_status",
@@ -103,7 +95,15 @@
       "application_revision": 4,
       "stable_release_digest": "sha256:b639278a6b3fce82ec19f2491708b0bfc48a663773e73511ed66a9123ba55946",
       "release_key": "adaos_builder@sha256:b639278a6b3fce82ec19f2491708b0bfc48a663773e73511ed66a9123ba55946",
-      "projection_digest": "sha256:c6589f09eb345da44dffb2bb0e3dcf54eb3986566e616d3ae70bb520886e200f"
+      "projection_digest": "sha256:c6589f09eb345da44dffb2bb0e3dcf54eb3986566e616d3ae70bb520886e200f",
+      "prerelease": {
+        "application_id": "adaos_builder",
+        "publisher_ref": "subnet:sn_6acf0c01",
+        "application_revision": 5,
+        "prerelease_release_digest": "sha256:c5208f1302aaee6293fb65381cd8a42ff7427d0b827aa3397a605a6cece4bae8",
+        "release_key": "adaos_builder@sha256:c5208f1302aaee6293fb65381cd8a42ff7427d0b827aa3397a605a6cece4bae8:prerelease",
+        "projection_digest": "sha256:3b77c6c30b10c8c7d9bf806c259f26d47a88e27bcad1eb1fc4a1d0df5256e70d"
+      }
     },
     "notebook": {
       "application_id": "notebook",
@@ -1002,7 +1002,23 @@
       "release_digest": "sha256:fa8fe74b2040120b2a95b9a282669f41d63710cdd9bf46cadf3e2556a3dd4ff1",
       "path": "semantic/catalog/releases/web_desktop/fa8fe74b2040120b2a95b9a282669f41d63710cdd9bf46cadf3e2556a3dd4ff1.prerelease.json",
       "projection_digest": "sha256:9053247578620f8cc20e82528b32c02ec590065827932980a7025d5447c0f978"
+    },
+    "web_desktop@sha256:fa8fe74b2040120b2a95b9a282669f41d63710cdd9bf46cadf3e2556a3dd4ff1": {
+      "application_id": "web_desktop",
+      "publisher_ref": "subnet:sn_6acf0c01",
+      "version": "0.3.106",
+      "release_digest": "sha256:fa8fe74b2040120b2a95b9a282669f41d63710cdd9bf46cadf3e2556a3dd4ff1",
+      "path": "semantic/catalog/releases/web_desktop/fa8fe74b2040120b2a95b9a282669f41d63710cdd9bf46cadf3e2556a3dd4ff1.json",
+      "projection_digest": "sha256:c0d9d72808917c1b9c241a3569facf22b3df25882f00ff7b8142aa9e86e1d1cd"
+    },
+    "adaos_builder@sha256:c5208f1302aaee6293fb65381cd8a42ff7427d0b827aa3397a605a6cece4bae8:prerelease": {
+      "application_id": "adaos_builder",
+      "publisher_ref": "subnet:sn_6acf0c01",
+      "version": "0.3.49",
+      "release_digest": "sha256:c5208f1302aaee6293fb65381cd8a42ff7427d0b827aa3397a605a6cece4bae8",
+      "path": "semantic/catalog/releases/adaos_builder/c5208f1302aaee6293fb65381cd8a42ff7427d0b827aa3397a605a6cece4bae8.prerelease.json",
+      "projection_digest": "sha256:3b77c6c30b10c8c7d9bf806c259f26d47a88e27bcad1eb1fc4a1d0df5256e70d"
     }
   },
-  "index_digest": "sha256:e9f835151c849063ec02885f1376c0e7c7e57c524e128654eda2573b1563f280"
+  "index_digest": "sha256:fa4d2f808c8ac21ed9227fd5987dfe139cc0cc6c928769ae92532ec01d602cf0"
 }

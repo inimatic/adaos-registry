@@ -764,7 +764,14 @@
                                 "badgeKey": "severity",
                                 "emptyText": "Open System to inspect current reliability incidents.",
                                 "pagination": true,
-                                "pageSize": 8
+                                "pageSize": 8,
+                                "pageSizeOptions": [
+                                    8,
+                                    10,
+                                    25,
+                                    50,
+                                    100
+                                ]
                             },
                             "visibleIf": "$state.activeTab === 'home'",
                             "dataSource": {
@@ -6006,6 +6013,13 @@
                                         "key": "runtime_admission.expires_at",
                                         "label": "Execution lease expires"
                                     }
+                                ],
+                                "pageSizeOptions": [
+                                    6,
+                                    10,
+                                    25,
+                                    50,
+                                    100
                                 ]
                             },
                             "actions": [
@@ -6052,6 +6066,10 @@
                                     {
                                         "id": "testing",
                                         "label": "Testing"
+                                    },
+                                    {
+                                        "id": "delivery",
+                                        "label": "Delivery"
                                     }
                                 ]
                             },
@@ -6076,8 +6094,69 @@
                                     "params": {
                                         "maintenanceSection": "testing"
                                     }
+                                },
+                                {
+                                    "on": "click:delivery",
+                                    "type": "updateState",
+                                    "params": {
+                                        "maintenanceSection": "delivery"
+                                    }
                                 }
                             ]
+                        },
+                        {
+                            "id": "maintenance-delivery",
+                            "type": "ui.list",
+                            "area": "system-dashboard",
+                            "title": "Release sources and rollout",
+                            "visibleIf": "$state.activeTab === 'system' && $state.isOwnerOrAdministrator === true && $state.selectedSystemNode.active === true && $state.maintenanceSection === 'delivery'",
+                            "dataSource": {
+                                "kind": "skill",
+                                "name": "web_desktop_runtime_skill.get_node_maintenance",
+                                "params": {
+                                    "section": "delivery",
+                                    "target_node_id": "$state.selectedSystemNodeId"
+                                },
+                                "resultPath": "delivery_rows",
+                                "cacheTtlMs": 0,
+                                "maxRequestHz": 0.2,
+                                "invalidationTags": [
+                                    "node.maintenance"
+                                ],
+                                "preserveLastValue": false,
+                                "startPolicy": "materialization_ready"
+                            },
+                            "inputs": {
+                                "variant": "list",
+                                "itemIdKey": "id",
+                                "titleKey": "title",
+                                "subtitleKey": "branch",
+                                "pagination": false,
+                                "pageSize": 6,
+                                "emptyText": "No delivery observation is available.",
+                                "meta": [
+                                    {
+                                        "key": "commit",
+                                        "label": "Commit"
+                                    },
+                                    {
+                                        "key": "version",
+                                        "label": "Version"
+                                    },
+                                    {
+                                        "key": "status",
+                                        "label": "State"
+                                    }
+                                ],
+                                "pageSizeOptions": [
+                                    6,
+                                    10,
+                                    25,
+                                    50,
+                                    100
+                                ]
+                            },
+                            "actions": []
                         },
                         {
                             "id": "maintenance-volumes",
@@ -6118,6 +6197,13 @@
                                         "key": "write_access",
                                         "label": "Write check"
                                     }
+                                ],
+                                "pageSizeOptions": [
+                                    6,
+                                    10,
+                                    25,
+                                    50,
+                                    100
                                 ]
                             },
                             "actions": []
@@ -6169,6 +6255,13 @@
                                         "key": "status",
                                         "label": "Placement"
                                     }
+                                ],
+                                "pageSizeOptions": [
+                                    6,
+                                    10,
+                                    25,
+                                    50,
+                                    100
                                 ]
                             },
                             "actions": [
@@ -6402,6 +6495,13 @@
                                         "key": "item_count",
                                         "label": "Items"
                                     }
+                                ],
+                                "pageSizeOptions": [
+                                    6,
+                                    10,
+                                    25,
+                                    50,
+                                    100
                                 ]
                             },
                             "actions": []
@@ -6449,6 +6549,13 @@
                                         "key": "complete",
                                         "label": "Inventory complete"
                                     }
+                                ],
+                                "pageSizeOptions": [
+                                    6,
+                                    10,
+                                    25,
+                                    50,
+                                    100
                                 ]
                             },
                             "actions": []
@@ -6500,6 +6607,13 @@
                                         "key": "application_id",
                                         "label": "Application"
                                     }
+                                ],
+                                "pageSizeOptions": [
+                                    6,
+                                    10,
+                                    25,
+                                    50,
+                                    100
                                 ]
                             },
                             "actions": []
@@ -6547,6 +6661,13 @@
                                         "key": "timeout_s",
                                         "label": "Timeout, seconds"
                                     }
+                                ],
+                                "pageSizeOptions": [
+                                    6,
+                                    10,
+                                    25,
+                                    50,
+                                    100
                                 ]
                             },
                             "actions": [
@@ -6595,6 +6716,13 @@
                                         "key": "enabled",
                                         "label": "Enabled"
                                     }
+                                ],
+                                "pageSizeOptions": [
+                                    6,
+                                    10,
+                                    25,
+                                    50,
+                                    100
                                 ]
                             },
                             "actions": [
@@ -6727,6 +6855,13 @@
                                         "key": "created_at",
                                         "label": "Created"
                                     }
+                                ],
+                                "pageSizeOptions": [
+                                    6,
+                                    10,
+                                    25,
+                                    50,
+                                    100
                                 ]
                             },
                             "actions": []
@@ -6774,6 +6909,13 @@
                                         "key": "started_at",
                                         "label": "Started"
                                     }
+                                ],
+                                "pageSizeOptions": [
+                                    6,
+                                    10,
+                                    25,
+                                    50,
+                                    100
                                 ]
                             },
                             "actions": []
@@ -6790,7 +6932,7 @@
                                     {
                                         "id": "migration_note",
                                         "type": "staticContent",
-                                        "content": "E2E evidence: copy, byte verification, switch active location, preserve old report paths. New managed E2E runs pause during migration. Originals are retained on the source disk; this step does not reclaim their space. Recovery transfer awaits its writer/restore adapters. Core continues the saved job while this page is closed and after restart. Execution and heartbeat show worker activity; Refresh reads the latest committed progress."
+                                        "content": "E2E evidence is copied and verified before switching; historical report paths remain available. Core continues jobs after this page closes or restarts. After migration, review source cleanup below, then delete verified duplicates. Whole run directories changed since migration began, divergent copies and busy files stay on the original disk for manual recovery. Recovery relocation uses Core writer and restore admission; active recovery operations can delay the switch."
                                     }
                                 ],
                                 "buttons": [
@@ -6935,11 +7077,15 @@
                                         "label": "Execution"
                                     },
                                     {
+                                        "key": "stage_progress_display",
+                                        "label": "Stage progress"
+                                    },
+                                    {
                                         "key": "files",
                                         "label": "Scanned files"
                                     },
                                     {
-                                        "key": "bytes",
+                                        "key": "bytes_display",
                                         "label": "Scanned bytes"
                                     },
                                     {
@@ -6948,24 +7094,33 @@
                                     },
                                     {
                                         "key": "updated_at",
-                                        "label": "Last progress"
+                                        "label": "Last progress",
+                                        "kind": "relative_time"
                                     },
                                     {
                                         "key": "worker_heartbeat_at",
-                                        "label": "Worker heartbeat"
+                                        "label": "Worker heartbeat",
+                                        "kind": "relative_time"
                                     },
                                     {
-                                        "key": "copied_bytes",
+                                        "key": "copied_bytes_display",
                                         "label": "Copied bytes"
                                     },
                                     {
-                                        "key": "verified_bytes",
+                                        "key": "verified_bytes_display",
                                         "label": "Verified bytes"
                                     },
                                     {
                                         "key": "error",
                                         "label": "Resume information"
                                     }
+                                ],
+                                "pageSizeOptions": [
+                                    6,
+                                    10,
+                                    25,
+                                    50,
+                                    100
                                 ]
                             },
                             "actions": [
@@ -6998,11 +7153,15 @@
                                         "label": "Execution"
                                     },
                                     {
+                                        "key": "stage_progress_display",
+                                        "label": "Stage progress"
+                                    },
+                                    {
                                         "key": "files",
                                         "label": "Scanned files"
                                     },
                                     {
-                                        "key": "bytes",
+                                        "key": "bytes_display",
                                         "label": "Scanned bytes"
                                     },
                                     {
@@ -7011,11 +7170,13 @@
                                     },
                                     {
                                         "key": "updated_at",
-                                        "label": "Last progress"
+                                        "label": "Last progress",
+                                        "format": "datetime"
                                     },
                                     {
                                         "key": "worker_heartbeat_at",
-                                        "label": "Worker heartbeat"
+                                        "label": "Worker heartbeat",
+                                        "format": "datetime"
                                     },
                                     {
                                         "key": "phase",
@@ -7030,11 +7191,11 @@
                                         "label": "Destination"
                                     },
                                     {
-                                        "key": "copied_bytes",
+                                        "key": "copied_bytes_display",
                                         "label": "Copied bytes"
                                     },
                                     {
-                                        "key": "verified_bytes",
+                                        "key": "verified_bytes_display",
                                         "label": "Verified bytes"
                                     },
                                     {
@@ -7048,6 +7209,46 @@
                                     {
                                         "key": "error",
                                         "label": "Resume information"
+                                    },
+                                    {
+                                        "key": "cleanup_status",
+                                        "label": "Source cleanup"
+                                    },
+                                    {
+                                        "key": "cleanup_phase",
+                                        "label": "Cleanup stage"
+                                    },
+                                    {
+                                        "key": "cleanup_scanned_files",
+                                        "label": "Cleanup scanned files"
+                                    },
+                                    {
+                                        "key": "cleanup_deleted_files",
+                                        "label": "Deleted duplicates"
+                                    },
+                                    {
+                                        "key": "cleanup_deleted_bytes",
+                                        "label": "Source bytes removed"
+                                    },
+                                    {
+                                        "key": "cleanup_preserved_files",
+                                        "label": "Retained files"
+                                    },
+                                    {
+                                        "key": "cleanup_preserved_bytes",
+                                        "label": "Retained bytes"
+                                    },
+                                    {
+                                        "key": "cleanup_updated_at",
+                                        "label": "Cleanup last progress"
+                                    },
+                                    {
+                                        "key": "cleanup_error",
+                                        "label": "Cleanup information"
+                                    },
+                                    {
+                                        "key": "cleanup_attempt",
+                                        "label": "Cleanup review attempt"
                                     }
                                 ]
                             },
@@ -7082,6 +7283,24 @@
                                         "label": "Cancel and retain copies",
                                         "kind": "secondary",
                                         "enabledIf": "$state.storageMigrationJob.status !== 'completed' && $state.storageMigrationJob.status !== 'cancelled'"
+                                    },
+                                    {
+                                        "id": "cleanup_review",
+                                        "label": "Review source cleanup",
+                                        "kind": "secondary",
+                                        "enabledIf": "$state.storageMigrationJob.status === 'completed' && (!$state.storageMigrationJob.cleanup_status || ($state.storageMigrationJob.cleanup_status === 'completed' && $state.storageMigrationJob.cleanup_preserved_files > 0))"
+                                    },
+                                    {
+                                        "id": "cleanup_apply",
+                                        "label": "Delete reviewed duplicates",
+                                        "kind": "secondary",
+                                        "enabledIf": "$state.storageMigrationJob.cleanup_status === 'ready'"
+                                    },
+                                    {
+                                        "id": "cleanup_resume",
+                                        "label": "Resume source cleanup",
+                                        "kind": "secondary",
+                                        "enabledIf": "$state.storageMigrationJob.cleanup_status === 'paused'"
                                     }
                                 ]
                             },
@@ -7130,8 +7349,237 @@
                                     "invalidates": [
                                         "node.maintenance"
                                     ]
+                                },
+                                {
+                                    "id": "cleanup_review",
+                                    "on": "submit",
+                                    "type": "callSkill",
+                                    "target": "web_desktop_runtime_skill.control_storage_migration",
+                                    "params": {
+                                        "target_node_id": "$state.selectedSystemNodeId",
+                                        "job_id": "$state.storageMigrationJob.job_id",
+                                        "action": "cleanup_review"
+                                    },
+                                    "resultStateKey": "storageMigrationJob",
+                                    "invalidates": [
+                                        "node.maintenance"
+                                    ]
+                                },
+                                {
+                                    "id": "cleanup_apply",
+                                    "on": "submit",
+                                    "type": "callSkill",
+                                    "target": "web_desktop_runtime_skill.control_storage_migration",
+                                    "params": {
+                                        "target_node_id": "$state.selectedSystemNodeId",
+                                        "job_id": "$state.storageMigrationJob.job_id",
+                                        "action": "cleanup_apply",
+                                        "plan_digest": "$state.storageMigrationJob.cleanup_plan_digest"
+                                    },
+                                    "resultStateKey": "storageMigrationJob",
+                                    "invalidates": [
+                                        "node.maintenance"
+                                    ]
+                                },
+                                {
+                                    "id": "cleanup_resume",
+                                    "on": "submit",
+                                    "type": "callSkill",
+                                    "target": "web_desktop_runtime_skill.control_storage_migration",
+                                    "params": {
+                                        "target_node_id": "$state.selectedSystemNodeId",
+                                        "job_id": "$state.storageMigrationJob.job_id",
+                                        "action": "cleanup_resume"
+                                    },
+                                    "resultStateKey": "storageMigrationJob",
+                                    "invalidates": [
+                                        "node.maintenance"
+                                    ]
                                 }
                             ]
+                        },
+                        {
+                            "id": "maintenance-retained-directories",
+                            "type": "ui.list",
+                            "area": "system-dashboard",
+                            "title": "Original directories kept for manual recovery",
+                            "visibleIf": "$state.activeTab === 'system' && $state.isOwnerOrAdministrator === true && $state.selectedSystemNode.active === true && $state.maintenanceRole !== '' && $state.maintenanceSection === 'storage' && $state.storageMigrationJob.target_node_id === $state.selectedSystemNodeId",
+                            "dataSource": {
+                                "kind": "static",
+                                "value": "$state.storageMigrationJob.retirement.preserved_directories"
+                            },
+                            "inputs": {
+                                "titleKey": "path",
+                                "subtitleKey": "reason",
+                                "emptyText": "No changed original directories recorded.",
+                                "itemIdKey": "path",
+                                "variant": "list"
+                            }
+                        },
+                        {
+                            "id": "development-progress-refresh",
+                            "type": "ui.form",
+                            "area": "development-current",
+                            "title": "Development journal",
+                            "visibleIf": "$state.activeTab === 'dev' && $state.developmentAccess === true",
+                            "inputs": {
+                                "fields": [],
+                                "buttons": [
+                                    {
+                                        "id": "refresh_journal",
+                                        "label": "Refresh journal",
+                                        "kind": "secondary"
+                                    }
+                                ]
+                            },
+                            "actions": [
+                                {
+                                    "id": "refresh_journal",
+                                    "on": "submit",
+                                    "type": "callSkill",
+                                    "target": "web_desktop_runtime_skill.get_development_journal",
+                                    "params": {
+                                        "limit": 40
+                                    },
+                                    "resultStateKey": "developmentJournalRefresh",
+                                    "invalidates": [
+                                        "development.progress"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "id": "development-progress-journal",
+                            "type": "ui.list",
+                            "area": "development-current",
+                            "title": "Recent development progress",
+                            "visibleIf": "$state.activeTab === 'dev' && $state.developmentAccess === true",
+                            "dataSource": {
+                                "kind": "skill",
+                                "name": "web_desktop_runtime_skill.get_development_journal",
+                                "params": {
+                                    "limit": 40
+                                },
+                                "resultPath": "items",
+                                "startPolicy": "materialization_ready",
+                                "cacheTtlMs": 0,
+                                "preserveLastValue": false,
+                                "maxRequestHz": 0.2,
+                                "invalidationTags": [
+                                    "development.progress",
+                                    "applications.lifecycle",
+                                    "web_desktop.developments"
+                                ]
+                            },
+                            "inputs": {
+                                "variant": "list",
+                                "itemIdKey": "id",
+                                "titleKey": "application_id",
+                                "subtitleKey": "action",
+                                "pagination": true,
+                                "pageSize": 6,
+                                "emptyText": "No development progress has been recorded.",
+                                "meta": [
+                                    {
+                                        "key": "status",
+                                        "label": "Status"
+                                    },
+                                    {
+                                        "key": "updated_at",
+                                        "label": "Time",
+                                        "kind": "relative_time"
+                                    },
+                                    {
+                                        "key": "actor_ref",
+                                        "label": "Origin"
+                                    },
+                                    {
+                                        "key": "webspace_id",
+                                        "label": "Webspace"
+                                    },
+                                    {
+                                        "key": "operation_revision",
+                                        "label": "Revision"
+                                    }
+                                ],
+                                "pageSizeOptions": [
+                                    6,
+                                    10,
+                                    25,
+                                    50,
+                                    100
+                                ]
+                            },
+                            "actions": [
+                                {
+                                    "on": "select",
+                                    "type": "updateState",
+                                    "params": {
+                                        "selectedDevelopmentProgress": "$event"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "id": "development-progress-detail",
+                            "type": "item.details",
+                            "area": "development-current",
+                            "title": "Operation progress",
+                            "visibleIf": "$state.activeTab === 'dev' && $state.developmentAccess === true && $state.selectedDevelopmentProgress.operation_id",
+                            "dataSource": {
+                                "kind": "static",
+                                "value": "$state.selectedDevelopmentProgress"
+                            },
+                            "inputs": {
+                                "fields": [
+                                    {
+                                        "key": "application_id",
+                                        "label": "Application"
+                                    },
+                                    {
+                                        "key": "action",
+                                        "label": "Action"
+                                    },
+                                    {
+                                        "key": "status",
+                                        "label": "Status"
+                                    },
+                                    {
+                                        "key": "updated_at",
+                                        "label": "Time",
+                                        "format": "datetime"
+                                    },
+                                    {
+                                        "key": "actor_ref",
+                                        "label": "Origin"
+                                    },
+                                    {
+                                        "key": "webspace_id",
+                                        "label": "Webspace"
+                                    },
+                                    {
+                                        "key": "operation_id",
+                                        "label": "Process"
+                                    },
+                                    {
+                                        "key": "operation_revision",
+                                        "label": "Revision"
+                                    },
+                                    {
+                                        "key": "release_digest",
+                                        "label": "Release"
+                                    },
+                                    {
+                                        "key": "source_snapshot_digest",
+                                        "label": "Source snapshot"
+                                    },
+                                    {
+                                        "key": "diagnostic_code",
+                                        "label": "Diagnostic"
+                                    }
+                                ]
+                            },
+                            "actions": []
                         }
                     ],
                     "title_i18n": {
@@ -8539,7 +8987,7 @@
                 }
             }
         },
-        "version": "0.3.111",
+        "version": "0.3.114",
         "manifest": "webui.json"
     },
     "locale_dictionaries": {

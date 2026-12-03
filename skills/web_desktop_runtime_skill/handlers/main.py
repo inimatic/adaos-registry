@@ -29,6 +29,12 @@ from .operational import project as _project_operational_dashboard
 from .operational import number as _operational_number
 
 
+@tool("get_development_journal", summary="Read private Core development progress without changing operations.", stability="experimental")
+def get_development_journal(application_id: str | None = None, limit: int = 40):
+    from .development_journal import snapshot
+    return snapshot(application_id, limit)
+
+
 @tool("get_node_maintenance", summary="Read selected-node storage, recovery and testing.", stability="experimental")
 def get_node_maintenance(target_node_id: str, section: str = "storage"):
     from .maintenance import snapshot
@@ -62,13 +68,15 @@ def plan_storage_migration(target_node_id: str, role: str, expected_revision: in
 @tool("start_storage_migration", summary="Start the exact reviewed data migration.", stability="experimental")
 def start_storage_migration(target_node_id: str, plan_digest: str):
     from adaos.sdk import maintenance
-    return {**maintenance.start_migration(plan_digest), "target_node_id": target_node_id}
+    from .maintenance import project_migration
+    return project_migration(maintenance.start_migration(plan_digest), target_node_id)
 
 
 @tool("control_storage_migration", summary="Read, resume or cancel a durable storage migration.", stability="experimental")
-def control_storage_migration(target_node_id: str, job_id: str, action: str):
+def control_storage_migration(target_node_id: str, job_id: str, action: str, plan_digest: str = ""):
     from adaos.sdk import maintenance
-    return {**maintenance.control_migration(job_id, action), "target_node_id": target_node_id}
+    from .maintenance import project_migration
+    return project_migration(maintenance.control_migration(job_id, action, plan_digest), target_node_id)
 
 
 @tool("plan_validation_campaign", summary="Review an allowlisted observe-only campaign.", stability="experimental")
