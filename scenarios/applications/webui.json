@@ -3727,6 +3727,11 @@
                                         "label": ""
                                     },
                                     {
+                                        "key": "development_notice.public_stable_version",
+                                        "label": "⚠ Newer Public Stable",
+                                        "label_i18n": "view.public_stable.title"
+                                    },
+                                    {
                                         "key": "available_at",
                                         "kind": "date",
                                         "label": "Available since",
@@ -10793,7 +10798,7 @@
                 }
             }
         },
-        "version": "0.1.102",
+        "version": "0.1.103",
         "manifest": "webui.json"
     },
     "generated_by": "builder_skill",

@@ -72,3 +72,51 @@ def test_versions_activity_stays_mounted_during_detail_refresh():
     receiver = D['webio']['receivers']['applications.operation_activity']
     assert receiver['snapshotPolicy'] == 'on_subscribe'
     assert receiver['mode'] == 'replace'
+
+
+def test_versions_alpha_shows_confirmed_newer_public_stable_and_keeps_builder_route():
+    positions = W['dashboard-positions']
+    source = positions['dataSource']
+    assert source['toolId'] == 'applications.show'
+    assert source['resultPath'] == 'response.result.application.dashboard.positions'
+
+    working = {'id': 'private-alpha', 'stage': 'alpha', 'version': '0.3.49'}
+    stable = {'id': 'public-stable', 'stage': 'stable', 'version': '0.3.51'}
+    behind = {
+        **working,
+        'development_notice': {
+            'code': 'DevelopmentVersionBehindPublicStable',
+            'public_stable_version': stable['version'],
+            'public_stable_digest': 'sha256:' + 'a' * 64,
+            'action': 'builder',
+        },
+        'actions': {'builder': {'eligible': True}},
+    }
+
+    def resolve(record, path):
+        for key in path.split('.'):
+            record = record.get(key, {})
+        return record or None
+
+    metadata = {entry['key']: entry for entry in positions['inputs']['meta']}
+    notice_path = 'development_notice.public_stable_version'
+    assert metadata[notice_path]['label_i18n'] == 'view.public_stable.title'
+    assert (resolve(behind, metadata['version']['key']), resolve(behind, notice_path)) == (
+        '0.3.49', '0.3.51',
+    )
+    for row_without_notice in (
+        {**working, 'version': '0.3.51'},
+        {**working, 'version': '0.3.52'},
+        working,
+        stable,
+    ):
+        assert resolve(row_without_notice, notice_path) is None
+
+    builder = next(button for button in positions['inputs']['buttons'] if button['id'] == 'alpha-builder')
+    assert resolve(behind, builder['whenKey']) is builder['whenEquals'] is True
+    assert resolve(stable, builder['whenKey']) is None
+    actions = [action for action in positions['actions'] if action['on'] == 'click:alpha-builder']
+    assert [action['type'] for action in actions] == ['updateState', 'openWorkspace']
+    assert actions[0]['params']['positionApplicationId'] == '$state.selectedApplicationId'
+    assert actions[1]['params']['sourceWebspaceId'] == '$client.webspaceId'
+    assert actions[1]['params']['selectedObjectId'] == '$state.developmentObjectId'

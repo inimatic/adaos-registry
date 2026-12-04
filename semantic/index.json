@@ -262,7 +262,11 @@
     "adaos.binding.delivery.v1|binding-definition:resource.records.applications@sha256:c0dbdc1bc89ac809daa8299a700e1179613f14055107649ee69117b71f7cad8f|sha256:bb48376dd8aa64f12ff715df0bee3e7b4d0f65337585d9b8527fa8968315a1ec": "sha256:8bae79aec839cf9a085411a58bb6621d2b70ed84d8d7386aed4eac6d200061cd",
     "adaos.evidence.claim.v1|evidence-claim:application-release/7a69de0fbb926bdba39dd479|capability_conformance": "sha256:bb346de0f4db4fa77daa789653820f9cd55e009d45a5ca6f914b64657265f414",
     "adaos.binding.definition.v1|binding-definition:resource.records.applications|1.0.0": "sha256:c0dbdc1bc89ac809daa8299a700e1179613f14055107649ee69117b71f7cad8f",
-    "adaos.binding.delivery.v1|binding-definition:application.ui.render.webui-v1@sha256:39c10c68006ef1f68872405043a965c0e9c6556a1c0610b51057597d40a210e1|sha256:50d89c12db512c7fbf5a29468f414a627d80dd1af47557347908388e63598ac5": "sha256:e69733d9ef0c33dc969d29fca8d476fe7ea463a704c96f0850fd1684b53feaad"
+    "adaos.binding.delivery.v1|binding-definition:application.ui.render.webui-v1@sha256:39c10c68006ef1f68872405043a965c0e9c6556a1c0610b51057597d40a210e1|sha256:50d89c12db512c7fbf5a29468f414a627d80dd1af47557347908388e63598ac5": "sha256:e69733d9ef0c33dc969d29fca8d476fe7ea463a704c96f0850fd1684b53feaad",
+    "adaos.evidence.claim.v1|evidence-claim:application-release/a89a2415bf89a2cbace13eb9|capability_conformance": "sha256:3846033e6468a603950d4e32e78ac826be5ea6616bddab3fb55bf15a5c0f6be5",
+    "adaos.binding.delivery.v1|binding-definition:application.ui.render.webui-v1@sha256:39c10c68006ef1f68872405043a965c0e9c6556a1c0610b51057597d40a210e1|sha256:75f2047ca85b6973935fca87152afcc839e56fac614643e8e32439187cdd2c7a": "sha256:90857bff3a354a6c2f73e98895d704fd5f545210ab612a2ec05e68a844afeb0c",
+    "adaos.binding.delivery.v1|binding-definition:resource.records.applications@sha256:c0dbdc1bc89ac809daa8299a700e1179613f14055107649ee69117b71f7cad8f|sha256:948416f8a8f9b66f311ae2a2a0f8f35c8375326b01d28aa6ae0f209d70649e19": "sha256:c29f1163792f4f314247cb8953a71e548e4ea35a7c1db420b51f54eb60e2c30e",
+    "adaos.evidence.claim.v1|evidence-claim:application-release/74fa69dcc8998c2d6eee95cc|capability_conformance": "sha256:e6c9febd1ace57feead08118f6017c5c9d6f08ec043d7fa6be08444d05fb7652"
   },
   "records": {
     "sha256:39c10c68006ef1f68872405043a965c0e9c6556a1c0610b51057597d40a210e1": {
@@ -278,6 +282,7 @@
         "sha256:0496c61257a67e794bdd0196b52b04c7162d333a7e43721286ebc2646887db00",
         "sha256:08dbd8e6bf70ff1436aaf39a24dd2100f3a79c751ffa97b18defb9f4713a9795",
         "sha256:0be9b78aca2bdea0091382dcc8e2e5755fb6c180c4e89f787a8325e8a4bbff61",
+        "sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f",
         "sha256:11372ede3864b1535fae426b6027d8a0f1f4dee181349c7f66230158043a27f9",
         "sha256:114744b66ecff8cae6042249ba5c1b4407aed34b3adba7d08e99501566352c64",
         "sha256:1301beead1231e5e4494cbb792e231500938230adaf9ea210e0146b6e2235c59",
@@ -407,6 +412,7 @@
         "sha256:0496c61257a67e794bdd0196b52b04c7162d333a7e43721286ebc2646887db00",
         "sha256:08dbd8e6bf70ff1436aaf39a24dd2100f3a79c751ffa97b18defb9f4713a9795",
         "sha256:0be9b78aca2bdea0091382dcc8e2e5755fb6c180c4e89f787a8325e8a4bbff61",
+        "sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f",
         "sha256:11372ede3864b1535fae426b6027d8a0f1f4dee181349c7f66230158043a27f9",
         "sha256:114744b66ecff8cae6042249ba5c1b4407aed34b3adba7d08e99501566352c64",
         "sha256:1301beead1231e5e4494cbb792e231500938230adaf9ea210e0146b6e2235c59",
@@ -2977,6 +2983,7 @@
       "revision": "1.0.0",
       "path": "semantic/records/sha256/5c/5c570ac4577dfdd96d9626ff38991d19ed3a94eeb95b4d215a9bd17b17bae35c.json",
       "published_by_release_digests": [
+        "sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f",
         "sha256:a8fb7d958ed840d6c961af67de95403d43637a81afd144a5d9f259b0838e5c07"
       ]
     },
@@ -3004,6 +3011,7 @@
       "revision": "1.0.0",
       "path": "semantic/records/sha256/c0/c0dbdc1bc89ac809daa8299a700e1179613f14055107649ee69117b71f7cad8f.json",
       "published_by_release_digests": [
+        "sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f",
         "sha256:a8fb7d958ed840d6c961af67de95403d43637a81afd144a5d9f259b0838e5c07"
       ]
     },
@@ -3014,6 +3022,42 @@
       "path": "semantic/records/sha256/e6/e69733d9ef0c33dc969d29fca8d476fe7ea463a704c96f0850fd1684b53feaad.json",
       "published_by_release_digests": [
         "sha256:a8fb7d958ed840d6c961af67de95403d43637a81afd144a5d9f259b0838e5c07"
+      ]
+    },
+    "sha256:3846033e6468a603950d4e32e78ac826be5ea6616bddab3fb55bf15a5c0f6be5": {
+      "schema": "adaos.evidence.claim.v1",
+      "identity": "evidence-claim:application-release/a89a2415bf89a2cbace13eb9",
+      "revision": "capability_conformance",
+      "path": "semantic/records/sha256/38/3846033e6468a603950d4e32e78ac826be5ea6616bddab3fb55bf15a5c0f6be5.json",
+      "published_by_release_digests": [
+        "sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f"
+      ]
+    },
+    "sha256:90857bff3a354a6c2f73e98895d704fd5f545210ab612a2ec05e68a844afeb0c": {
+      "schema": "adaos.binding.delivery.v1",
+      "identity": "binding-definition:application.ui.render.webui-v1@sha256:39c10c68006ef1f68872405043a965c0e9c6556a1c0610b51057597d40a210e1",
+      "revision": "sha256:75f2047ca85b6973935fca87152afcc839e56fac614643e8e32439187cdd2c7a",
+      "path": "semantic/records/sha256/90/90857bff3a354a6c2f73e98895d704fd5f545210ab612a2ec05e68a844afeb0c.json",
+      "published_by_release_digests": [
+        "sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f"
+      ]
+    },
+    "sha256:c29f1163792f4f314247cb8953a71e548e4ea35a7c1db420b51f54eb60e2c30e": {
+      "schema": "adaos.binding.delivery.v1",
+      "identity": "binding-definition:resource.records.applications@sha256:c0dbdc1bc89ac809daa8299a700e1179613f14055107649ee69117b71f7cad8f",
+      "revision": "sha256:948416f8a8f9b66f311ae2a2a0f8f35c8375326b01d28aa6ae0f209d70649e19",
+      "path": "semantic/records/sha256/c2/c29f1163792f4f314247cb8953a71e548e4ea35a7c1db420b51f54eb60e2c30e.json",
+      "published_by_release_digests": [
+        "sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f"
+      ]
+    },
+    "sha256:e6c9febd1ace57feead08118f6017c5c9d6f08ec043d7fa6be08444d05fb7652": {
+      "schema": "adaos.evidence.claim.v1",
+      "identity": "evidence-claim:application-release/74fa69dcc8998c2d6eee95cc",
+      "revision": "capability_conformance",
+      "path": "semantic/records/sha256/e6/e6c9febd1ace57feead08118f6017c5c9d6f08ec043d7fa6be08444d05fb7652.json",
+      "published_by_release_digests": [
+        "sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f"
       ]
     }
   },
@@ -3998,7 +4042,16 @@
       "semantic_revision_digest": "sha256:e3180caa65634ca0fff00b4ab8e8f36b496da4ff0a565048c9bf66acfd41b0e6",
       "path": "semantic/applications/applications/a8fb7d958ed840d6c961af67de95403d43637a81afd144a5d9f259b0838e5c07.json",
       "projection_digest": "sha256:a8a506a54f8fcddcd8104c1836456e5da6811a18495fa83be0371d18f8c791d4"
+    },
+    "project:applications@sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f": {
+      "project_id": "applications",
+      "version": "0.1.75",
+      "application_ref": "application:applications",
+      "project_release_digest": "sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f",
+      "semantic_revision_digest": "sha256:5aee4a2113f52af8ecf47a4cc5e5f8bcc57dcfa7de51c4dd254f544f1368f473",
+      "path": "semantic/applications/applications/0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f.json",
+      "projection_digest": "sha256:35d53bc61305096979c4d0bcc4f45eccee355c7c1dfd8a6acf6de345a6e0c9e4"
     }
   },
-  "index_digest": "sha256:6b34781f90f361375c3a2ea8b1d5dfa3b15da7cb83a9b7113aefc7d93753ba46"
+  "index_digest": "sha256:865e2c37deac56250fbeb7b463560ab0e5f577095dbf7e6be20865c2093db707"
 }
