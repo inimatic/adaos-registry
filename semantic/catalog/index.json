@@ -21,9 +21,9 @@
       "application_id": "applications",
       "publisher_ref": "subnet:sn_6acf0c01",
       "application_revision": 3,
-      "stable_release_digest": "sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f",
-      "release_key": "applications@sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f",
-      "projection_digest": "sha256:4f7e5abe3bced55311dfbb860b6e06816557f2b824734553f8915b5fe6acec03"
+      "stable_release_digest": "sha256:b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9",
+      "release_key": "applications@sha256:b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9",
+      "projection_digest": "sha256:f4ce83d13102e258eb49bc097d2ba77fb1e54772d8a7557b69474d3bbe9e0f47"
     },
     "web_desktop": {
       "application_id": "web_desktop",
@@ -1050,7 +1050,15 @@
       "release_digest": "sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f",
       "path": "semantic/catalog/releases/applications/0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f.json",
       "projection_digest": "sha256:4f7e5abe3bced55311dfbb860b6e06816557f2b824734553f8915b5fe6acec03"
+    },
+    "applications@sha256:b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9": {
+      "application_id": "applications",
+      "publisher_ref": "subnet:sn_6acf0c01",
+      "version": "0.1.76",
+      "release_digest": "sha256:b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9",
+      "path": "semantic/catalog/releases/applications/b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9.json",
+      "projection_digest": "sha256:f4ce83d13102e258eb49bc097d2ba77fb1e54772d8a7557b69474d3bbe9e0f47"
     }
   },
-  "index_digest": "sha256:dd775c12e6b59365b062dec4b7e1057d145b1b022db495a8345457b8dc2a53e2"
+  "index_digest": "sha256:eb5fd933904cc179bcdd2f97639e3723c5de3a9f504b5c84e89723a87c8ab3da"
 }

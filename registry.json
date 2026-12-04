@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated_at": "2026-12-04T07:40:04+00:00",
+  "updated_at": "2026-12-04T15:13:36+00:00",
   "skills": [
     {
       "kind": "skill",
@@ -71,7 +71,7 @@
       "id": "applications_skill",
       "name": "applications_skill",
       "version": "0.1.19",
-      "updated_at": "2026-12-04T07:40:04+00:00",
+      "updated_at": "2026-12-04T15:13:36+00:00",
       "path": "skills/applications_skill",
       "manifest": "skills/applications_skill/skill.yaml",
       "source": {
@@ -89,9 +89,9 @@
       "activation": {
         "mode": "package_lock",
         "project_id": "applications",
-        "release": "applications@0.1.75",
-        "release_digest": "sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f",
-        "package_digest": "sha256:948416f8a8f9b66f311ae2a2a0f8f35c8375326b01d28aa6ae0f209d70649e19"
+        "release": "applications@0.1.76",
+        "release_digest": "sha256:b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9",
+        "package_digest": "sha256:cafc189fc9ac90dcf9ac364acb00968a48bfddcdde38809b9f337b4d9726dc65"
       },
       "tools_count": 8
     },
@@ -1698,8 +1698,8 @@
       "kind": "scenario",
       "id": "applications",
       "name": "applications",
-      "version": "0.1.103",
-      "updated_at": "2026-12-04T07:40:04+00:00",
+      "version": "0.1.104",
+      "updated_at": "2026-12-04T15:13:36+00:00",
       "path": "scenarios/applications",
       "manifest": "scenarios/applications/scenario.yaml",
       "source": {
@@ -1707,7 +1707,7 @@
         "manifest": "scenarios/applications/scenario.yaml",
         "forge": "adaos-root",
         "repository": "inimatic/adaos-forge",
-        "revision": "1990ef243021674784cef604b8d9147843e3649a",
+        "revision": "b5dc777d8149b0faf8705d459c1eb2755ea937c6",
         "path_scope": [
           "subnets/sn_6acf0c01/nodes/8db40740-b3ff-44bf-baf5-9fb013b35b01/projects/applications/source/projects/applications/"
         ]
@@ -1742,17 +1742,17 @@
       "activation": {
         "mode": "package_lock",
         "project_id": "applications",
-        "release": "applications@0.1.75",
-        "release_digest": "sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f",
-        "package_digest": "sha256:75f2047ca85b6973935fca87152afcc839e56fac614643e8e32439187cdd2c7a"
+        "release": "applications@0.1.76",
+        "release_digest": "sha256:b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9",
+        "package_digest": "sha256:f188422628d5fadd015f4aeb049049fe4cd352b0c93712a0fcf0bc617d6b3ad8"
       },
       "channels": {
         "stable": {
-          "release": "applications@0.1.75",
-          "release_digest": "sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f",
-          "source_revision": "1990ef243021674784cef604b8d9147843e3649a",
-          "package_digest": "sha256:75f2047ca85b6973935fca87152afcc839e56fac614643e8e32439187cdd2c7a",
-          "version": "0.1.103"
+          "release": "applications@0.1.76",
+          "release_digest": "sha256:b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9",
+          "source_revision": "b5dc777d8149b0faf8705d459c1eb2755ea937c6",
+          "package_digest": "sha256:f188422628d5fadd015f4aeb049049fe4cd352b0c93712a0fcf0bc617d6b3ad8",
+          "version": "0.1.104"
         }
       }
     },
@@ -2674,8 +2674,8 @@
       "kind": "project",
       "id": "applications",
       "name": "applications",
-      "version": "0.1.75",
-      "updated_at": "2026-12-04T07:40:04+00:00",
+      "version": "0.1.76",
+      "updated_at": "2026-12-04T15:13:36+00:00",
       "path": "projects/applications",
       "manifest": "projects/applications/project.yaml",
       "source": {
@@ -2718,18 +2718,18 @@
       "activation": {
         "mode": "package_lock",
         "project_id": "applications",
-        "release": "applications@0.1.75",
-        "release_digest": "sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f",
+        "release": "applications@0.1.76",
+        "release_digest": "sha256:b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9",
         "primary_component": "scenario:applications",
-        "package_digest": "sha256:75f2047ca85b6973935fca87152afcc839e56fac614643e8e32439187cdd2c7a"
+        "package_digest": "sha256:f188422628d5fadd015f4aeb049049fe4cd352b0c93712a0fcf0bc617d6b3ad8"
       },
       "channels": {
         "stable": {
-          "release": "applications@0.1.75",
-          "release_digest": "sha256:0c2912d4f64b5ced2bc7b632406171dec692ce32a5bfcfa8954fab91a647b78f",
-          "source_revision": "1990ef243021674784cef604b8d9147843e3649a",
-          "package_digest": "sha256:75f2047ca85b6973935fca87152afcc839e56fac614643e8e32439187cdd2c7a",
-          "version": "0.1.75"
+          "release": "applications@0.1.76",
+          "release_digest": "sha256:b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9",
+          "source_revision": "b5dc777d8149b0faf8705d459c1eb2755ea937c6",
+          "package_digest": "sha256:f188422628d5fadd015f4aeb049049fe4cd352b0c93712a0fcf0bc617d6b3ad8",
+          "version": "0.1.76"
         }
       }
     },

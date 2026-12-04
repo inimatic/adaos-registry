@@ -1,7 +1,7 @@
 schema: adaos.project.v1
 kind: project
 id: applications
-version: 0.1.75
+version: 0.1.76
 profiles:
 - adaos.system.applications.v1
 compatibility:

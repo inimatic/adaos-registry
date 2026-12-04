@@ -1,6 +1,6 @@
 {
     "id": "applications",
-    "version": "0.1.103",
+    "version": "0.1.104",
     "name": "applications",
     "description": "Builder-created rapid prototype scenario.",
     "triggers": [],
@@ -72,7 +72,7 @@
     },
     "steps": [],
     "prototype": "builder_scenario",
-    "updated_at": "2026-12-02T14:08:20+00:00",
+    "updated_at": "2026-12-04T14:14:34+00:00",
     "type": "desktop",
     "title": "Applications",
     "title_i18n": {
