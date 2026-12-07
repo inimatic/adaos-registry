@@ -110,10 +110,10 @@ def test_every_call_skill_target_is_declared_and_exported(target):
 
 def test_node_reads_are_bounded_and_preserve_last_known_values():
     widgets = {n["id"]: n for n in document()["ui"]["application"]["desktop"]["pageSchema"]["widgets"]}
-    for identity in ("system-update-status-hub", "system-update-status-studio", "system-current-node-details", "system-attention-dashboard-tile"):
+    for identity in ("system-update-status-hub", "system-update-status-studio", "system-update-status-archive", "system-current-node-details"):
         source = widgets[identity]["dataSource"]
         assert source["params"]["target_node_id"] == "$state.selectedSystemNodeId"
-        assert source["params"]["section"] == "node_dashboard"
+        assert source["kind"] == "api" and source["url"] == "/api/node/runtime-status"
         assert source["preserveLastValue"] is True
         assert source["maxRequestHz"] == 0.2
         assert "'archive'" not in widgets[identity]["visibleIf"]
@@ -126,7 +126,8 @@ def test_node_reads_are_bounded_and_preserve_last_known_values():
         "transport": "auto",
     }
     assert "'archive'" not in widgets["system-hardware-utilization"]["visibleIf"]
-    for identity in ("system-hardware-utilization-offline", "system-update-status-archive", "system-node-offline-name", "system-attention-dashboard-offline"):
+    assert widgets["system-attention-dashboard-tile"]["dataSource"]["params"]["section"] == "incidents"
+    for identity in ("system-hardware-utilization-offline", "system-node-offline-name", "system-attention-dashboard-offline"):
         source = widgets[identity]["dataSource"]
         assert source["kind"] == "static"
         assert "target_node_id" not in str(source)

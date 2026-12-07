@@ -4894,19 +4894,20 @@
                             ],
                             "visibleIf": "($state.activeTab === 'system') && ($state.isOwnerOrAdministrator === true)",
                             "dataSource": {
-                                "kind": "skill",
-                                "name": "web_desktop_runtime_skill.get_system_overview",
+                                "kind": "api",
+                                "url": "/api/node/runtime-status",
+                                "method": "GET",
                                 "params": {
-                                    "section": "system_bootstrap",
+                                    "include_members": true,
                                     "webspace_id": "$client.webspaceId"
                                 },
-                                "startPolicy": "materialization_ready",
+                                "cacheTtlMs": 5000,
                                 "preserveLastValue": true,
                                 "maxRequestHz": 0.2,
                                 "invalidationTags": [
                                     "web_desktop.system",
-                                    "web_desktop.subscription_usage",
-                                    "system.members"
+                                    "system.members",
+                                    "system.update"
                                 ]
                             }
                         },
@@ -5042,18 +5043,20 @@
                             "id": "system-current-node-details",
                             "type": "item.details",
                             "dataSource": {
-                                "kind": "skill",
-                                "name": "web_desktop_runtime_skill.get_system_overview",
+                                "kind": "api",
+                                "url": "/api/node/runtime-status",
+                                "method": "GET",
                                 "params": {
-                                    "section": "node_dashboard",
-                                    "target_node_id": "$state.selectedSystemNodeId"
+                                    "target_node_id": "$state.selectedSystemNodeId",
+                                    "webspace_id": "$client.webspaceId"
                                 },
-                                "startPolicy": "materialization_ready",
+                                "cacheTtlMs": 5000,
                                 "preserveLastValue": true,
                                 "maxRequestHz": 0.2,
                                 "invalidationTags": [
+                                    "web_desktop.system",
                                     "system.members",
-                                    "web_desktop.system"
+                                    "system.update"
                                 ]
                             },
                             "inputs": {
@@ -5071,15 +5074,63 @@
                                         "label_i18n": "web_desktop.system.node.status"
                                     },
                                     {
-                                        "path": "node_details.apps_count",
-                                        "label": "Installed skills",
-                                        "label_i18n": "web_desktop.system.node.skills_count"
+                                        "path": "node_details.version",
+                                        "label": "Core version"
+                                    },
+                                    {
+                                        "path": "node_details.slot",
+                                        "label": "Active slot"
+                                    },
+                                    {
+                                        "path": "node_details.runtime_instance_id",
+                                        "label": "Runtime instance"
+                                    },
+                                    {
+                                        "path": "node_details.freshness",
+                                        "label": "Observation"
+                                    },
+                                    {
+                                        "path": "node_details.observed_at",
+                                        "label": "Observed at",
+                                        "format": "datetime"
                                     }
                                 ],
                                 "emptyText": "No details available."
                             },
                             "actions": [],
-                            "visibleIf": "($state.activeTab === 'system' && $state.selectedSystemNode.active === true) && ($state.isOwnerOrAdministrator === true)"
+                            "visibleIf": "($state.activeTab === 'system' && $state.selectedSystemNodeId) && ($state.isOwnerOrAdministrator === true)"
+                        },
+                        {
+                            "area": "system-node",
+                            "id": "system-installed-skills",
+                            "type": "item.details",
+                            "visibleIf": "($state.activeTab === 'system' && $state.selectedSystemNode.active === true) && ($state.isOwnerOrAdministrator === true)",
+                            "dataSource": {
+                                "kind": "skill",
+                                "name": "web_desktop_runtime_skill.get_system_overview",
+                                "params": {
+                                    "section": "skills",
+                                    "target_node_id": "$state.selectedSystemNodeId"
+                                },
+                                "startPolicy": "materialization_ready",
+                                "cacheTtlMs": 30000,
+                                "preserveLastValue": true,
+                                "maxRequestHz": 0.2,
+                                "invalidationTags": [
+                                    "web_desktop.system"
+                                ]
+                            },
+                            "inputs": {
+                                "presentation": "section",
+                                "fields": [
+                                    {
+                                        "path": "item.apps_count",
+                                        "label": "Installed skills",
+                                        "label_i18n": "web_desktop.system.node.skills_count"
+                                    }
+                                ],
+                                "emptyText": "Installed skills unavailable."
+                            }
                         },
                         {
                             "area": "system-update",
@@ -5088,21 +5139,20 @@
                             "title": "Update status",
                             "title_i18n": "web_desktop.system.update.tile",
                             "dataSource": {
-                                "kind": "skill",
-                                "name": "web_desktop_runtime_skill.get_system_overview",
+                                "kind": "api",
+                                "url": "/api/node/runtime-status",
+                                "method": "GET",
                                 "params": {
-                                    "section": "node_dashboard",
-                                    "target_node_id": "$state.selectedSystemNodeId"
+                                    "target_node_id": "$state.selectedSystemNodeId",
+                                    "webspace_id": "$client.webspaceId"
                                 },
-                                "startPolicy": "materialization_ready",
+                                "cacheTtlMs": 5000,
                                 "preserveLastValue": true,
                                 "maxRequestHz": 0.2,
-                                "cacheTtlMs": 0,
                                 "invalidationTags": [
                                     "web_desktop.system",
                                     "system.members",
-                                    "system.update",
-                                    "system.hardware"
+                                    "system.update"
                                 ]
                             },
                             "inputs": {
@@ -5112,7 +5162,8 @@
                                 "descriptionPath": "update_tile.description",
                                 "colorPath": "update_tile.color",
                                 "emptyText": "No update state available",
-                                "loadingText": "Loading..."
+                                "loadingText": "Loading...",
+                                "refreshMs": 10000
                             },
                             "actions": [
                                 {
@@ -5152,7 +5203,7 @@
                                     }
                                 }
                             ],
-                            "visibleIf": "($state.activeTab === 'system' && $state.selectedSystemNode.active === true && $state.selectedSystemNode.is_hub === true) && ($state.isOwnerOrAdministrator === true)"
+                            "visibleIf": "($state.activeTab === 'system' && $state.selectedSystemNodeId && $state.selectedSystemNode.active === true && $state.selectedSystemNode.is_hub === true) && ($state.isOwnerOrAdministrator === true)"
                         },
                         {
                             "area": "system-update",
@@ -5161,16 +5212,16 @@
                             "title": "Update status",
                             "title_i18n": "web_desktop.system.update.tile",
                             "dataSource": {
-                                "kind": "skill",
-                                "name": "web_desktop_runtime_skill.get_system_overview",
+                                "kind": "api",
+                                "url": "/api/node/runtime-status",
+                                "method": "GET",
                                 "params": {
-                                    "section": "node_dashboard",
-                                    "target_node_id": "$state.selectedSystemNodeId"
+                                    "target_node_id": "$state.selectedSystemNodeId",
+                                    "webspace_id": "$client.webspaceId"
                                 },
-                                "startPolicy": "materialization_ready",
+                                "cacheTtlMs": 5000,
                                 "preserveLastValue": true,
                                 "maxRequestHz": 0.2,
-                                "cacheTtlMs": 0,
                                 "invalidationTags": [
                                     "web_desktop.system",
                                     "system.members",
@@ -5185,10 +5236,47 @@
                                 "colorPath": "update_tile.color",
                                 "emptyText": "Unavailable. Retry when connected.",
                                 "loadingText": "Loading...",
-                                "refreshMs": 5000
+                                "refreshMs": 10000
                             },
-                            "actions": [],
-                            "visibleIf": "($state.activeTab === 'system' && $state.selectedSystemNode.active === true && $state.selectedSystemNode.is_hub !== true) && ($state.isOwnerOrAdministrator === true)"
+                            "actions": [
+                                {
+                                    "id": "defer_update_5m",
+                                    "on": "click:defer_update_5m",
+                                    "type": "callHost",
+                                    "target": "infrastate.action",
+                                    "params": {
+                                        "id": "$event.id"
+                                    }
+                                },
+                                {
+                                    "id": "defer_update_15m",
+                                    "on": "click:defer_update_15m",
+                                    "type": "callHost",
+                                    "target": "infrastate.action",
+                                    "params": {
+                                        "id": "$event.id"
+                                    }
+                                },
+                                {
+                                    "id": "cancel_update",
+                                    "on": "click:cancel_update",
+                                    "type": "callHost",
+                                    "target": "infrastate.action",
+                                    "params": {
+                                        "id": "$event.id"
+                                    }
+                                },
+                                {
+                                    "id": "refuse_update",
+                                    "on": "click:refuse_update",
+                                    "type": "callHost",
+                                    "target": "infrastate.action",
+                                    "params": {
+                                        "id": "$event.id"
+                                    }
+                                }
+                            ],
+                            "visibleIf": "($state.activeTab === 'system' && $state.selectedSystemNodeId && $state.selectedSystemNode.active === true && $state.selectedSystemNode.is_hub !== true) && ($state.isOwnerOrAdministrator === true)"
                         },
                         {
                             "area": "system-update",
@@ -5197,24 +5285,33 @@
                             "title": "Update status",
                             "title_i18n": "web_desktop.system.update.tile",
                             "dataSource": {
-                                "kind": "static",
-                                "value": {
-                                    "value": "Unavailable",
-                                    "label": "Node offline",
-                                    "description": "No current update state is available. Reconnect the node to refresh it.",
-                                    "color": "warning"
-                                }
+                                "kind": "api",
+                                "url": "/api/node/runtime-status",
+                                "method": "GET",
+                                "params": {
+                                    "target_node_id": "$state.selectedSystemNodeId",
+                                    "webspace_id": "$client.webspaceId"
+                                },
+                                "cacheTtlMs": 5000,
+                                "preserveLastValue": true,
+                                "maxRequestHz": 0.2,
+                                "invalidationTags": [
+                                    "web_desktop.system",
+                                    "system.members",
+                                    "system.update"
+                                ]
                             },
                             "inputs": {
-                                "valuePath": "value",
-                                "labelPath": "label",
-                                "subtitlePath": "subtitle",
-                                "descriptionPath": "description",
-                                "colorPath": "color",
-                                "emptyText": "Update data unavailable."
+                                "valuePath": "update_tile.value",
+                                "labelPath": "update_tile.label",
+                                "subtitlePath": "update_tile.subtitle",
+                                "descriptionPath": "update_tile.description",
+                                "colorPath": "update_tile.color",
+                                "emptyText": "Update data unavailable.",
+                                "refreshMs": 10000
                             },
                             "actions": [],
-                            "visibleIf": "($state.activeTab === 'system' && $state.selectedSystemNode.active !== true) && ($state.isOwnerOrAdministrator === true)"
+                            "visibleIf": "($state.activeTab === 'system' && $state.selectedSystemNodeId && $state.selectedSystemNode.active !== true) && ($state.isOwnerOrAdministrator === true)"
                         },
                         {
                             "area": "system-update",
@@ -5330,7 +5427,7 @@
                                     {
                                         "id": "recent",
                                         "title": "Recent System Activity",
-                                        "expanded": true,
+                                        "expanded": false,
                                         "content": ""
                                     },
                                     {
@@ -5438,27 +5535,25 @@
                                 "kind": "skill",
                                 "name": "web_desktop_runtime_skill.get_system_overview",
                                 "params": {
-                                    "section": "node_dashboard",
+                                    "section": "incidents",
                                     "target_node_id": "$state.selectedSystemNodeId"
                                 },
                                 "startPolicy": "materialization_ready",
+                                "cacheTtlMs": 30000,
                                 "preserveLastValue": true,
                                 "maxRequestHz": 0.2,
-                                "cacheTtlMs": 0,
                                 "invalidationTags": [
-                                    "web_desktop.system",
-                                    "system.members",
-                                    "system.update"
+                                    "web_desktop.system"
                                 ]
                             },
                             "id": "system-attention-dashboard-tile",
                             "inputs": {
-                                "colorPath": "attention_tile.color",
-                                "descriptionPath": "attention_tile.description",
-                                "subtitlePath": "attention_tile.subtitle",
+                                "colorPath": "color",
+                                "descriptionPath": "description",
+                                "subtitlePath": "subtitle",
                                 "subtitleFormat": "datetime",
-                                "labelPath": "attention_tile.label",
-                                "valuePath": "attention_tile.value",
+                                "labelPath": "label",
+                                "valuePath": "value",
                                 "buttons": [
                                     {
                                         "id": "open_activity",
@@ -5516,23 +5611,22 @@
                                 "kind": "skill",
                                 "name": "web_desktop_runtime_skill.get_system_overview",
                                 "params": {
-                                    "section": "system_bootstrap",
+                                    "section": "applications",
                                     "webspace_id": "$client.webspaceId"
                                 },
                                 "startPolicy": "materialization_ready",
+                                "cacheTtlMs": 30000,
                                 "preserveLastValue": true,
                                 "maxRequestHz": 0.2,
                                 "invalidationTags": [
-                                    "web_desktop.system",
-                                    "web_desktop.subscription_usage",
-                                    "system.members"
+                                    "web_desktop.system"
                                 ]
                             },
                             "inputs": {
-                                "valuePath": "applications_tile.value",
-                                "labelPath": "applications_tile.label",
-                                "descriptionPath": "applications_tile.description",
-                                "subtitlePath": "applications_tile.subtitle",
+                                "valuePath": "value",
+                                "labelPath": "label",
+                                "descriptionPath": "description",
+                                "subtitlePath": "subtitle",
                                 "subtitleFormat": "datetime",
                                 "buttons": [
                                     {
@@ -5561,19 +5655,20 @@
                         {
                             "area": "system-subnet",
                             "dataSource": {
-                                "kind": "skill",
-                                "name": "web_desktop_runtime_skill.get_system_overview",
+                                "kind": "api",
+                                "url": "/api/node/runtime-status",
+                                "method": "GET",
                                 "params": {
-                                    "section": "system_bootstrap",
+                                    "include_members": true,
                                     "webspace_id": "$client.webspaceId"
                                 },
-                                "startPolicy": "materialization_ready",
+                                "cacheTtlMs": 5000,
                                 "preserveLastValue": true,
                                 "maxRequestHz": 0.2,
                                 "invalidationTags": [
                                     "web_desktop.system",
-                                    "web_desktop.subscription_usage",
-                                    "system.members"
+                                    "system.members",
+                                    "system.update"
                                 ]
                             },
                             "id": "system-subnet-details",
@@ -5584,10 +5679,6 @@
                                         "copyable": true,
                                         "path": "subnet_panel.subnet_id",
                                         "label": "Subnet ID"
-                                    },
-                                    {
-                                        "path": "subnet_panel.online_summary",
-                                        "label": "Status"
                                     }
                                 ],
                                 "presentation": "section",
@@ -5596,15 +5687,43 @@
                                     "subnetDisplayName": {
                                         "path": "subnet_panel.subnet_name",
                                         "default": ""
-                                    },
-                                    "developmentDeliveryStatus": {
-                                        "path": "subnet_panel.delivery_status",
-                                        "default": "Development reports unavailable"
                                     }
                                 }
                             },
                             "type": "item.details",
                             "visibleIf": "($state.activeTab === 'system') && ($state.isOwnerOrAdministrator === true)"
+                        },
+                        {
+                            "id": "system-subnet-status",
+                            "area": "system-subnet",
+                            "type": "visual.metricTile",
+                            "dataSource": {
+                                "kind": "api",
+                                "url": "/api/node/runtime-status",
+                                "method": "GET",
+                                "params": {
+                                    "include_members": true,
+                                    "webspace_id": "$client.webspaceId"
+                                },
+                                "cacheTtlMs": 5000,
+                                "preserveLastValue": true,
+                                "maxRequestHz": 0.2,
+                                "invalidationTags": [
+                                    "web_desktop.system",
+                                    "system.members",
+                                    "system.update"
+                                ]
+                            },
+                            "visibleIf": "($state.activeTab === 'system') && ($state.isOwnerOrAdministrator === true)",
+                            "inputs": {
+                                "valuePath": "subnet_panel.online_summary",
+                                "labelPath": "subnet_panel.label",
+                                "subtitlePath": "subnet_panel.subtitle",
+                                "descriptionPath": "subnet_panel.description",
+                                "colorPath": "subnet_panel.color",
+                                "refreshMs": 10000,
+                                "emptyText": "Member status unavailable."
+                            }
                         },
                         {
                             "id": "system-participation",
@@ -5638,11 +5757,6 @@
                                         "id": "sendDiagnostics",
                                         "label": "Send diagnostics to developers",
                                         "type": "toggle"
-                                    },
-                                    {
-                                        "id": "delivery_status",
-                                        "type": "staticContent",
-                                        "content": "$state.developmentDeliveryStatus"
                                     }
                                 ],
                                 "buttons": [
@@ -5673,21 +5787,51 @@
                             "visibleIf": "$state.activeTab === 'system' && $state.isOwnerOrAdministrator === true"
                         },
                         {
-                            "area": "system-subscription",
+                            "area": "system-subnet",
+                            "id": "system-development-delivery",
+                            "type": "item.details",
+                            "visibleIf": "$state.activeTab === 'system' && $state.isOwnerOrAdministrator === true",
                             "dataSource": {
                                 "kind": "skill",
                                 "name": "web_desktop_runtime_skill.get_system_overview",
                                 "params": {
-                                    "section": "system_bootstrap",
+                                    "section": "development",
                                     "webspace_id": "$client.webspaceId"
                                 },
                                 "startPolicy": "materialization_ready",
+                                "cacheTtlMs": 30000,
                                 "preserveLastValue": true,
                                 "maxRequestHz": 0.2,
                                 "invalidationTags": [
-                                    "web_desktop.system",
-                                    "web_desktop.subscription_usage",
-                                    "system.members"
+                                    "web_desktop.system"
+                                ]
+                            },
+                            "inputs": {
+                                "presentation": "section",
+                                "fields": [
+                                    {
+                                        "path": "delivery_status",
+                                        "label": "Development reports"
+                                    }
+                                ],
+                                "emptyText": "Development reports unavailable."
+                            }
+                        },
+                        {
+                            "area": "system-subscription",
+                            "dataSource": {
+                                "kind": "skill",
+                                "name": "web_desktop_runtime_skill.get_subscription_usage",
+                                "params": {
+                                    "webspace_id": "$client.webspaceId",
+                                    "refresh": false
+                                },
+                                "startPolicy": "materialization_ready",
+                                "cacheTtlMs": 30000,
+                                "preserveLastValue": true,
+                                "maxRequestHz": 0.2,
+                                "invalidationTags": [
+                                    "web_desktop.subscription_usage"
                                 ]
                             },
                             "id": "system-subscription-tile",
@@ -5866,18 +6010,17 @@
                             "title": "AI usage",
                             "dataSource": {
                                 "kind": "skill",
-                                "name": "web_desktop_runtime_skill.get_system_overview",
+                                "name": "web_desktop_runtime_skill.get_subscription_usage",
                                 "params": {
-                                    "section": "system_bootstrap",
-                                    "webspace_id": "$client.webspaceId"
+                                    "webspace_id": "$client.webspaceId",
+                                    "refresh": false
                                 },
                                 "startPolicy": "materialization_ready",
+                                "cacheTtlMs": 30000,
                                 "preserveLastValue": true,
                                 "maxRequestHz": 0.2,
                                 "invalidationTags": [
-                                    "web_desktop.system",
-                                    "web_desktop.subscription_usage",
-                                    "system.members"
+                                    "web_desktop.subscription_usage"
                                 ]
                             },
                             "inputs": {

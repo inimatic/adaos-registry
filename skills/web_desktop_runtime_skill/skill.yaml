@@ -1,5 +1,5 @@
 name: web_desktop_runtime_skill
-version: 0.1.77
+version: 0.1.78
 entry: handlers/main.py
 runtime:
   python: '3.11'
@@ -11,7 +11,7 @@ runtime:
       schema: adaos.skill.activation_assessment.v1
       assessor: builder.compiler
       classification: event_subscriber
-      handler_digest: sha256:61a5c46a526bf751c06748b99972c5d9b97af3ef61d941d930ec7527e069cea0
+      handler_digest: sha256:ab11e48c12abf537dea0cdaccb0f00e3cb4253ddce918f91bf612f66b9923659
       observed_subscriptions:
       - economic.subscription.changed
       - root.subscription.changed
@@ -722,6 +722,7 @@ tools:
         - members
         - subnet
         - dashboard
+        - system_bootstrap
         - node_dashboard
         - current_node
         - services
@@ -1698,7 +1699,7 @@ data_routes:
     - mount
     - explicit_refresh
     - targeted_invalidation
-    max_request_hz: 1
+    max_request_hz: 0.2
     preserve_last_value: true
     invalidation_tags:
     - web_desktop.subscription_usage
@@ -1765,6 +1766,22 @@ data_routes:
     preserve_last_value: true
     invalidation_tags:
     - web_desktop.devices
+- surface: widget:web_desktop.system.identity
+  route: api
+  owner: core:runtime_status
+  path: /api/node/runtime-status
+  first_paint: Node identity, version, slot, update and member roster without a skill or diagnostic inventory.
+  recovery: Refresh the selected node on reconnect; show previous observations as stale.
+  guard_visibility: An unavailable or stale member report is not a current hub observation.
+  budget:
+    max_payload_bytes: 65536
+    max_items: 40
+  read_policy:
+    mode: stale_while_revalidate
+    triggers: [mount, explicit_refresh, targeted_invalidation, state_dependency_changed, reconnect]
+    max_request_hz: 0.2
+    preserve_last_value: true
+    invalidation_tags: [web_desktop.system, system.members, system.update]
 - surface: widget:web_desktop.system
   route: tool
   tool: get_system_overview

@@ -1,7 +1,7 @@
 schema: adaos.project.v1
 kind: project
 id: web_desktop
-version: 0.3.106
+version: 0.3.107
 profiles:
 - adaos.desktop.shell.v1
 - adaos.default_install.v1
@@ -46,7 +46,7 @@ components:
     relations:
     - uses
   - ref: skill:infrastate_skill
-    version: ==0.75.94
+    version: ==0.75.95
     lifecycle: shared
     relations:
     - uses

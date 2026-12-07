@@ -1955,6 +1955,10 @@ def get_system_overview(
                 else _technical_content(projection)
             ),
         }
+    if selected_section == "development":
+        result["delivery_status"] = _project_operational_dashboard(snapshot, "subnet").get(
+            "delivery_status", "Development reports unavailable",
+        )
     if selected_section == "skills":
         summary = result["skill_summary"]
         total = summary.get("total")
