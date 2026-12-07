@@ -27,8 +27,8 @@ def test_development_usage_is_live_without_changing_chart_or_policy():
     document = json.loads((SCENARIO_DIR / "webui.json").read_text(encoding="utf-8"))
     widget = next(n for n in _walk(document) if n.get("id") == "development-subscription-spend")
     assert widget["dataSource"]["kind"] == "skill"
-    assert widget["dataSource"]["name"] == "web_desktop_runtime_skill.get_system_overview"
-    assert widget["dataSource"]["params"] == {"section": "system_bootstrap", "webspace_id": "$client.webspaceId"}
+    assert widget["dataSource"]["name"] == "web_desktop_runtime_skill.get_subscription_usage"
+    assert widget["dataSource"]["params"] == {"webspace_id": "$client.webspaceId", "refresh": False}
     assert widget["type"] == "visual.multiMetricArc"
     assert widget["inputs"]["metricsPath"] == "usage_arc.metrics"
     assert widget["visibleIf"] == "$state.activeTab === 'dev' && $state.developmentAccess === true"
@@ -113,21 +113,20 @@ def test_legacy_aggregate_runtime_toolbar_is_not_rendered() -> None:
 
 def test_installed_skills_reads_the_selected_member():
     document = json.loads((SCENARIO_DIR / "webui.json").read_text(encoding="utf-8"))
-    widget = next(n for n in _walk(document) if n.get("id") == "system-current-node-details")
+    widget = next(n for n in _walk(document) if n.get("id") == "system-installed-skills")
     source = widget["dataSource"]
     assert source["kind"] == "skill"
     assert source["name"] == "web_desktop_runtime_skill.get_system_overview"
-    assert source["params"] == {"section": "node_dashboard", "target_node_id": "$state.selectedSystemNodeId"}
+    assert source["params"] == {"section": "skills", "target_node_id": "$state.selectedSystemNodeId"}
     assert source["preserveLastValue"] is True
-    assert [field["path"] for field in widget["inputs"]["fields"]] == [
-        "node_details.id", "node_details.status", "node_details.apps_count"]
+    assert [field["path"] for field in widget["inputs"]["fields"]] == ["item.apps_count"]
 
 
 def test_progressive_reads_keep_accepted_sections_and_load_on_open():
     document = json.loads((SCENARIO_DIR / "webui.json").read_text(encoding="utf-8"))
     widget = next(n for n in _walk(document) if n.get("id") == "system-progressive-details")
     records = widget["dataSource"]["value"]
-    assert [(r["id"], r["expanded"]) for r in records] == [("recent", True), ("technical", False)]
+    assert [(r["id"], r["expanded"]) for r in records] == [("recent", False), ("technical", False)]
     assert all(r["content"] == "" for r in records)
     for key, section in (("recent", "activity"), ("technical", "technical")):
         lazy = widget["inputs"]["lazyDataSources"][key]
@@ -139,27 +138,45 @@ def test_progressive_reads_keep_accepted_sections_and_load_on_open():
         assert source["maxRequestHz"] == 0.2
 
 
-def test_system_first_paint_coalesces_dashboard_reads():
+def test_system_first_paint_coalesces_core_reads_without_optional_providers():
     document = json.loads((SCENARIO_DIR / "webui.json").read_text(encoding="utf-8"))
     widgets = {n["id"]: n for n in _walk(document) if n.get("id")}
     subnet_sources = [
         widgets[identity]["dataSource"]
-        for identity in ("system-member-tabs", "system-applications-summary", "system-subnet-details")
+        for identity in ("system-member-tabs", "system-subnet-status", "system-subnet-details")
     ]
     assert all(source == subnet_sources[0] for source in subnet_sources)
-    assert subnet_sources[0]["kind"] == "skill"
-    assert subnet_sources[0]["name"] == "web_desktop_runtime_skill.get_system_overview"
-    assert subnet_sources[0]["params"] == {"section": "system_bootstrap", "webspace_id": "$client.webspaceId"}
-    assert subnet_sources[0]["startPolicy"] == "materialization_ready"
+    assert subnet_sources[0]["kind"] == "api"
+    assert subnet_sources[0]["url"] == "/api/node/runtime-status"
+    assert subnet_sources[0]["method"] == "GET"
+    assert subnet_sources[0]["params"] == {"include_members": True, "webspace_id": "$client.webspaceId"}
+    assert widgets["system-subnet-status"]["inputs"]["refreshMs"] == 10000
     node_sources = [
         widgets[identity]["dataSource"]
         for identity in (
             "system-current-node-details", "system-update-status-hub",
-            "system-update-status-studio", "system-attention-dashboard-tile",
+            "system-update-status-studio", "system-update-status-archive",
         )
     ]
-    expected = {"section": "node_dashboard", "target_node_id": "$state.selectedSystemNodeId"}
-    assert all(source["params"] == expected for source in node_sources)
+    assert all(source == node_sources[0] for source in node_sources)
+    assert node_sources[0]["kind"] == "api"
+    assert node_sources[0]["url"] == "/api/node/runtime-status"
+    expected = {"target_node_id": "$state.selectedSystemNodeId", "webspace_id": "$client.webspaceId"}
+    assert node_sources[0]["params"] == expected
+    assert {field["path"] for field in widgets["system-current-node-details"]["inputs"]["fields"]} >= {
+        "node_details.version", "node_details.slot", "node_details.runtime_instance_id", "node_details.freshness",
+    }
+    for identity, section in (
+        ("system-applications-summary", "applications"),
+        ("system-development-delivery", "development"),
+        ("system-attention-dashboard-tile", "incidents"),
+        ("system-installed-skills", "skills"),
+    ):
+        assert widgets[identity]["dataSource"]["params"]["section"] == section
+    assert not any(
+        source.get("params", {}).get("section") in {"system_bootstrap", "node_dashboard"}
+        for source in _walk(document) if source.get("kind") == "skill"
+    )
     hardware_source = widgets["system-hardware-utilization"]["dataSource"]
     assert hardware_source == {
         "kind": "stream",
@@ -179,8 +196,8 @@ def test_subscription_widget_has_one_read_path():
     document = json.loads((SCENARIO_DIR / "webui.json").read_text(encoding="utf-8"))
     widget = next(n for n in _walk(document) if n.get("id") == "system-subscription-tile")
     assert widget["dataSource"]["kind"] == "skill"
-    assert widget["dataSource"]["name"] == "web_desktop_runtime_skill.get_system_overview"
-    assert widget["dataSource"]["params"] == {"section": "system_bootstrap", "webspace_id": "$client.webspaceId"}
+    assert widget["dataSource"]["name"] == "web_desktop_runtime_skill.get_subscription_usage"
+    assert widget["dataSource"]["params"] == {"webspace_id": "$client.webspaceId", "refresh": False}
     assert not any(action.get("on") == "mount" for action in widget["actions"])
 
 
@@ -307,8 +324,8 @@ def test_ai_usage_widgets_present_reported_24h_7d_30d_windows(monkeypatch):
         assert widget["title"] == "AI usage"
         assert widget["type"] == "visual.multiMetricArc"
         assert widget["dataSource"]["kind"] == "skill"
-        assert widget["dataSource"]["name"] == "web_desktop_runtime_skill.get_system_overview"
-        assert widget["dataSource"]["params"] == {"section": "system_bootstrap", "webspace_id": "$client.webspaceId"}
+        assert widget["dataSource"]["name"] == "web_desktop_runtime_skill.get_subscription_usage"
+        assert widget["dataSource"]["params"] == {"webspace_id": "$client.webspaceId", "refresh": False}
         for key, field in (("metricsPath", "metrics"), ("centerValuePath", "value"),
                            ("centerLabelPath", "label"), ("subtitlePath", "subtitle"),
                            ("descriptionPath", "description")):
@@ -362,9 +379,12 @@ def test_participation_loads_selected_record_and_keeps_editable_bound_fields(mon
         assert fields[name]["type"] == "toggle"
         assert not any(fields[name].get(flag) for flag in ("disabled", "readonly", "readOnly"))
         assert "defaultValue" not in fields[name]
-    assert fields["delivery_status"]["content"] == "$state.developmentDeliveryStatus"
+    assert "delivery_status" not in fields
+    delivery = next(n for n in nodes if n.get("id") == "system-development-delivery")
+    assert delivery["dataSource"]["params"]["section"] == "development"
+    assert delivery["inputs"]["fields"][0]["path"] == "delivery_status"
     details = next(n for n in nodes if n.get("id") == "system-subnet-details")
-    assert details["inputs"]["stateBindings"]["developmentDeliveryStatus"]["path"] == "subnet_panel.delivery_status"
+    assert "developmentDeliveryStatus" not in details["inputs"]["stateBindings"]
     assert form["inputs"]["buttons"][0]["id"] == form["actions"][0]["id"]
     assert form["actions"][0]["params"]["values"] == "$event.values"
     # Tab navigation must not clear the selected record or overwrite consent.

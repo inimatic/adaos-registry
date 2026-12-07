@@ -890,8 +890,21 @@
       },
       "type": "visual.metricTile",
       "dataSource": {
-        "kind": "y",
-        "path": "data/infrastate/summary"
+        "kind": "api",
+        "url": "/api/node/runtime-status",
+        "method": "GET",
+        "params": {
+          "webspace_id": "$client.webspaceId"
+        },
+        "cacheTtlMs": 5000,
+        "preserveLastValue": true,
+        "maxRequestHz": 0.2,
+        "invalidationTags": [
+          "web_desktop.system",
+          "system.members",
+          "system.update"
+        ],
+        "scope": "node"
       },
       "actions": [
         {
@@ -901,8 +914,36 @@
           "params": {
             "id": "$event.id"
           }
+        },
+        {
+          "on": "click:defer_update_5m",
+          "type": "callHost",
+          "target": "infrastate.action",
+          "params": {
+            "id": "$event.id"
+          }
+        },
+        {
+          "on": "click:defer_update_15m",
+          "type": "callHost",
+          "target": "infrastate.action",
+          "params": {
+            "id": "$event.id"
+          }
+        },
+        {
+          "on": "click:refuse_update",
+          "type": "callHost",
+          "target": "infrastate.action",
+          "params": {
+            "id": "$event.id"
+          }
         }
-      ]
+      ],
+      "inputs": {
+        "emptyText": "Runtime status unavailable",
+        "refreshMs": 10000
+      }
     }
   ],
   "registry": {
@@ -967,8 +1008,21 @@
                 "key": "infrastate.text.current_state"
               },
               "dataSource": {
-                "kind": "y",
-                "path": "data/infrastate/summary"
+                "kind": "api",
+                "url": "/api/node/runtime-status",
+                "method": "GET",
+                "params": {
+                  "webspace_id": "$client.webspaceId"
+                },
+                "cacheTtlMs": 5000,
+                "preserveLastValue": true,
+                "maxRequestHz": 0.2,
+                "invalidationTags": [
+                  "web_desktop.system",
+                  "system.members",
+                  "system.update"
+                ],
+                "scope": "node"
               },
               "actions": [
                 {
@@ -979,7 +1033,11 @@
                     "id": "$event.id"
                   }
                 }
-              ]
+              ],
+              "inputs": {
+                "emptyText": "Runtime status unavailable",
+                "refreshMs": 10000
+              }
             },
             {
               "id": "infrastate-tabs",

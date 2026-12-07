@@ -4668,6 +4668,13 @@ def test_infrastate_inventory_and_marketplace_use_stream_data_sources():
     marketplace_widgets = webui["registry"]["modals"]["marketplace_modal"]["schema"]["widgets"]
     by_id = {widget.get("id"): widget for widget in [*infrastate_widgets, *marketplace_widgets]}
 
+    assert by_id["infrastate-summary"]["dataSource"]["url"] == "/api/node/runtime-status"
+    assert by_id["infrastate-summary"]["dataSource"]["scope"] == "node"
+    widget = next(w for w in webui["widgets"] if w["id"] == "infrastate_widget")
+    assert widget["dataSource"] == by_id["infrastate-summary"]["dataSource"]
+    assert widget["inputs"]["refreshMs"] == 10000
+    assert widget["dataSource"]["params"] == {"webspace_id": "$client.webspaceId"}
+
     assert by_id["infrastate-projects"]["dataSource"] == {
         "kind": "stream",
         "scope": "node",
