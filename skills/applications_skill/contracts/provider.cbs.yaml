@@ -1,0 +1,40 @@
+schema: adaos.cbs.provider_authoring.v1
+authorship:
+  origin: builder_inferred
+capability:
+  ref: capability:applications.records.manage
+  version: 1.0.0
+  title: Manage Application records
+  operations:
+  - operation_id: query_records
+    tool: list_application_tickets
+    errors: [permission_denied, provider_unavailable]
+  - operation_id: mutate_records
+    tool: comment_application_ticket
+    errors: [permission_denied, invalid_input, revision_conflict, provider_unavailable]
+  - operation_id: list_dashboard_positions
+    tool: list_dashboard_positions
+    errors: [permission_denied, provider_unavailable]
+  - operation_id: show_application_ticket
+    tool: show_application_ticket
+    errors: [permission_denied, invalid_input, provider_unavailable]
+  - operation_id: create_application_ticket
+    tool: create_application_ticket
+    errors: [permission_denied, invalid_input, provider_unavailable]
+  authority_requirements:
+  - applications.read
+  - development.read.tickets
+  - development.write.tickets
+binding:
+  ref: binding-definition:resource.records.applications
+  version: 1.0.0
+  entry_protocol: adaos.skill.tools.v1
+  logical_entrypoint: resource.records.applications
+  physical_member: handlers/main.py
+  modes: [production]
+  profile_classes: [local]
+  authority_requirements:
+  - applications.read
+  - development.read.tickets
+  - development.write.tickets
+  conformance_obligations: [capability_conformance]

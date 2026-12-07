@@ -1,0 +1,151 @@
+{
+  "schema": "adaos.semantic_registry.application_release.v1",
+  "project_id": "applications",
+  "version": "0.1.74",
+  "application_ref": "application:applications",
+  "presentation_ref": "scenario:applications",
+  "project_release_digest": "sha256:a8fb7d958ed840d6c961af67de95403d43637a81afd144a5d9f259b0838e5c07",
+  "source_ref": {
+    "schema": "adaos.artifact.source_ref.v1",
+    "forge": "adaos-root",
+    "repository": "inimatic/adaos-forge",
+    "revision": "07e49a56cb7833227f2c2c45cb2d0325d27f15f9",
+    "path_scope": [
+      "subnets/sn_6acf0c01/nodes/8db40740-b3ff-44bf-baf5-9fb013b35b01/projects/applications/source/projects/applications/"
+    ]
+  },
+  "compilation_digest": "sha256:45f998afbc02a631607befa0d8229e101e9eec74ba984b06f9c2950e3863a4a7",
+  "semantic_revision_digest": "sha256:e3180caa65634ca0fff00b4ab8e8f36b496da4ff0a565048c9bf66acfd41b0e6",
+  "requirements": [
+    {
+      "requirement_ref": "requirement:application.applications.ui",
+      "capability_ref": "capability:application.ui.render",
+      "contract_range": "^1.0.0",
+      "environment_target": {
+        "profile_ref": "profile:local/default",
+        "allowed_modes": [
+          "production"
+        ]
+      },
+      "policy_constraints": {
+        "locality": "remote_allowed",
+        "privacy": "application-declared",
+        "required_authorities": []
+      },
+      "evidence_threshold": {
+        "required_claim_kinds": [
+          "capability_conformance"
+        ],
+        "allow_stale": false
+      },
+      "schema": "adaos.application.requirement.v1",
+      "requirement_digest": "sha256:d7b2f5aad3b8f9478635782cf1d38720ded21858e43de8753d548653b20f52d9"
+    },
+    {
+      "requirement_ref": "requirement:application.applications.applications.records.manage",
+      "capability_ref": "capability:applications.records.manage",
+      "contract_range": "^1.0.0",
+      "environment_target": {
+        "profile_ref": "profile:local/default",
+        "allowed_modes": [
+          "production"
+        ]
+      },
+      "policy_constraints": {
+        "locality": "remote_allowed",
+        "privacy": "application-declared",
+        "required_authorities": []
+      },
+      "evidence_threshold": {
+        "required_claim_kinds": [
+          "capability_conformance"
+        ],
+        "allow_stale": false
+      },
+      "schema": "adaos.application.requirement.v1",
+      "requirement_digest": "sha256:5579216b0c255ad842828f46f2192ec83b5151c533e65da3deb6043ec0dfcda5"
+    }
+  ],
+  "portable_artifacts": {
+    "adaos.binding.definition.v1": [
+      "sha256:39c10c68006ef1f68872405043a965c0e9c6556a1c0610b51057597d40a210e1",
+      "sha256:c0dbdc1bc89ac809daa8299a700e1179613f14055107649ee69117b71f7cad8f"
+    ],
+    "adaos.binding.delivery.v1": [
+      "sha256:8bae79aec839cf9a085411a58bb6621d2b70ed84d8d7386aed4eac6d200061cd",
+      "sha256:e69733d9ef0c33dc969d29fca8d476fe7ea463a704c96f0850fd1684b53feaad"
+    ],
+    "adaos.capability.contract.v1": [
+      "sha256:5c570ac4577dfdd96d9626ff38991d19ed3a94eeb95b4d215a9bd17b17bae35c",
+      "sha256:80af210724a692a94eb623e31ac23cf956097d50a78fc772613d55fd2a1e38d7"
+    ],
+    "adaos.evidence.claim.v1": [
+      "sha256:0f4d9965b10692e3e9e55548ca60654303ba0b4478520fedeee8070bf0d2df6b",
+      "sha256:bb346de0f4db4fa77daa789653820f9cd55e009d45a5ca6f914b64657265f414"
+    ]
+  },
+  "distribution": {
+    "thin": {
+      "requirements_only": true,
+      "registry_required": true
+    },
+    "resolved": {
+      "project_release_digest": "sha256:a8fb7d958ed840d6c961af67de95403d43637a81afd144a5d9f259b0838e5c07",
+      "package_closure": [
+        {
+          "schema": "adaos.artifact.package_ref.v1",
+          "kind": "scenario",
+          "artifact_id": "applications",
+          "version": "0.1.102",
+          "digest": "sha256:50d89c12db512c7fbf5a29468f414a627d80dd1af47557347908388e63598ac5",
+          "manifest_digest": "sha256:afad43bd88b574b21754edd7cc96f41b8532b426222d6d273f0759eef2e2721c",
+          "source_ref": {
+            "schema": "adaos.artifact.source_ref.v1",
+            "forge": "adaos-root",
+            "repository": "inimatic/adaos-forge",
+            "revision": "07e49a56cb7833227f2c2c45cb2d0325d27f15f9",
+            "path_scope": [
+              "subnets/sn_6acf0c01/nodes/8db40740-b3ff-44bf-baf5-9fb013b35b01/projects/applications/source/scenarios/applications/"
+            ]
+          },
+          "builder_id": "adaos.package_builder.v1",
+          "build_policy_digest": "sha256:ef97a6c5b14fec011e626e2bc93a9e4d95911eb7b1313f58099c707b7e569bde",
+          "materialization_path": "scenarios/applications",
+          "schema_locks": []
+        },
+        {
+          "schema": "adaos.artifact.package_ref.v1",
+          "kind": "skill",
+          "artifact_id": "applications_skill",
+          "version": "0.1.19",
+          "digest": "sha256:bb48376dd8aa64f12ff715df0bee3e7b4d0f65337585d9b8527fa8968315a1ec",
+          "manifest_digest": "sha256:608c72bcaffc2fb537c33a1e18d8b80df095ee674b390b7ef29a63ee14b9f368",
+          "source_ref": {
+            "schema": "adaos.artifact.source_ref.v1",
+            "forge": "adaos-root",
+            "repository": "inimatic/adaos-forge",
+            "revision": "07e49a56cb7833227f2c2c45cb2d0325d27f15f9",
+            "path_scope": [
+              "subnets/sn_6acf0c01/nodes/8db40740-b3ff-44bf-baf5-9fb013b35b01/projects/applications/source/skills/applications_skill/"
+            ]
+          },
+          "builder_id": "adaos.package_builder.v1",
+          "build_policy_digest": "sha256:ef97a6c5b14fec011e626e2bc93a9e4d95911eb7b1313f58099c707b7e569bde",
+          "materialization_path": "skills/applications_skill",
+          "schema_locks": []
+        }
+      ],
+      "portable_artifact_digests": [
+        "sha256:0f4d9965b10692e3e9e55548ca60654303ba0b4478520fedeee8070bf0d2df6b",
+        "sha256:39c10c68006ef1f68872405043a965c0e9c6556a1c0610b51057597d40a210e1",
+        "sha256:5c570ac4577dfdd96d9626ff38991d19ed3a94eeb95b4d215a9bd17b17bae35c",
+        "sha256:80af210724a692a94eb623e31ac23cf956097d50a78fc772613d55fd2a1e38d7",
+        "sha256:8bae79aec839cf9a085411a58bb6621d2b70ed84d8d7386aed4eac6d200061cd",
+        "sha256:bb346de0f4db4fa77daa789653820f9cd55e009d45a5ca6f914b64657265f414",
+        "sha256:c0dbdc1bc89ac809daa8299a700e1179613f14055107649ee69117b71f7cad8f",
+        "sha256:e69733d9ef0c33dc969d29fca8d476fe7ea463a704c96f0850fd1684b53feaad"
+      ]
+    }
+  },
+  "projection_digest": "sha256:a8a506a54f8fcddcd8104c1836456e5da6811a18495fa83be0371d18f8c791d4"
+}

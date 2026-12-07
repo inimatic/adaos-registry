@@ -22,6 +22,7 @@ from adaos.sdk.builder import (
     project_catalog,
     review,
     semantic_ui,
+    ui_studio,
     workflow,
 )
 from adaos.sdk.core.decorators import tool
@@ -3879,6 +3880,44 @@ def get_automation(
         if isinstance(projection.get("progress"), Mapping)
         else {}
     )
+    session = result.get("session") if isinstance(result.get("session"), Mapping) else {}
+    task = session.get("task") if isinstance(session.get("task"), Mapping) else {}
+    readiness = (
+        session.get("completion_readiness")
+        if isinstance(session.get("completion_readiness"), Mapping)
+        else {}
+    )
+    failure = (
+        session.get("last_failure")
+        if isinstance(session.get("last_failure"), Mapping)
+        else {}
+    )
+    task_id = str(session.get("current_task_id") or projection.get("task_id") or "").strip()
+    recovery_available = bool(
+        str(session.get("status") or "").strip() == "failed"
+        and str(task.get("status") or "").strip() == "completed"
+        and readiness.get("stage") == "activation"
+        and str(readiness.get("task_id") or "").strip() == task_id
+        and readiness.get("ok") is not True
+        and isinstance(session.get("last_result"), Mapping)
+    )
+    if not recovery_available:
+        recovery_available = bool(
+            str(task.get("status") or "").strip() == "completed"
+            and str(failure.get("stage") or "").strip()
+            in {
+                "snapshot",
+                "candidate_materialization",
+                "browser_feedback",
+                "preview_restoration",
+                "live_readiness",
+                "project_checkpoint",
+                "ui_materialization",
+                "aprobation_activation",
+                "trial_projection",
+            }
+            and isinstance(session.get("last_result"), Mapping)
+        )
     return {
         "ok": bool(result.get("ok")),
         "session_present": bool(result.get("session_present", result.get("ok"))),
@@ -3896,6 +3935,8 @@ def get_automation(
         "retryable": projection.get("retryable"),
         "diagnostic_hint": projection.get("diagnostic_hint"),
         "diagnostics_available": bool(projection.get("task_id")),
+        "recovery_available": recovery_available,
+        "recovery_command": "recover_validated_automation" if recovery_available else None,
         "execution_scope": _execution_scope(kind, project_id),
     }
 
@@ -5556,9 +5597,7 @@ def _ensure_trial_placement(
         _webspace_id(webspace_id, meta)
     )
     admitted = place_local_trial(
-        candidate_id,
-        webspace_id=production,
-        actor_ref="builder.candidate",
+        candidate_id, webspace_id=production, actor_ref="builder.candidate",
         beta_data_source=beta_data_source,
         acknowledge_beta_data_reset=acknowledge_beta_data_reset,
     )
@@ -5683,7 +5722,11 @@ def _ensure_stable_placement(
         actor_ref="builder.workbench.publication")
     published_workflow = stable["workflow"]
     materialization = stable["runtime_refresh"]
-    if materialization.get("ok") is False:
+    # Application cutover commits before its rebuildable UI projections are
+    # refreshed.  A durable ``refresh_pending`` receipt is the normal async
+    # acknowledgement, not a failed Stable placement.  Only a terminal
+    # refresh error may turn the already committed placement into an error.
+    if materialization.get("ok") is False and not materialization.get("pending"):
         raise ValueError(
             str(
                 materialization.get("error")
@@ -6000,9 +6043,7 @@ def publish_project(
         raise ValueError("bump must be major, minor, or patch")
     beta_data_source = str(beta_data_source or "").strip().lower().replace("-", "_")
     if beta_data_source not in {"continue_beta", "stable_snapshot", "empty"}:
-        raise ValueError(
-            "beta_data_source must be continue_beta, stable_snapshot, or empty"
-        )
+        raise ValueError("beta_data_source must be continue_beta, stable_snapshot, or empty")
     workflow_before = workflow.get_state(workflow_kind, workflow_id)
     capabilities = (
         workflow_before.get("capabilities")
@@ -6812,6 +6853,120 @@ def publish_project(
 
 
 @tool(
+    "place_project_trial",
+    summary="Place the exact Project Trial with an explicit Beta data source.",
+    side_effects="local_write",
+)
+def place_project_trial(
+    object_type: str = "project",
+    object_id: str = DEFAULT_PROJECT_ID,
+    beta_data_source: str = "continue_beta",
+    acknowledge_beta_data_reset: bool = False,
+    target_webspace_id: str | None = None,
+    webspace_id: str | None = None,
+    _meta: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    kind, project_id = _identity(object_type, object_id)
+    if kind != "project":
+        raise ValueError("Project Trial placement requires object_type=project")
+    selected_source = str(beta_data_source or "").strip().lower().replace("-", "_")
+    if selected_source not in {"continue_beta", "stable_snapshot", "empty"}:
+        raise ValueError(
+            "beta_data_source must be continue_beta, stable_snapshot, or empty"
+        )
+    workflow_kind, workflow_id = _execution_identity(kind, project_id)
+    current = workflow.get_state(workflow_kind, workflow_id)
+    delivery = current.get("delivery") if isinstance(current.get("delivery"), Mapping) else {}
+    if str(delivery.get("status") or "").strip() not in {
+        "trial",
+        "accepted",
+        "unknown",
+        "publication_waiting",
+    }:
+        raise ValueError("Project Trial placement requires the current exact Candidate")
+    candidate_id = str(delivery.get("candidate_id") or "").strip()
+    package_digest = str(delivery.get("package_digest") or "").strip()
+    release_digest = str(delivery.get("release_digest") or "").strip()
+    if not candidate_id or not package_digest or not release_digest:
+        raise ValueError("Project Trial identity is incomplete")
+
+    from adaos.sdk.builder.applications import place_local_trial, production_webspace_id
+
+    source_webspace_id = _preview_source_webspace_id(webspace_id, _meta)
+    target = production_webspace_id(
+        str(target_webspace_id or "").strip() or source_webspace_id
+    )
+    admitted = place_local_trial(
+        candidate_id,
+        webspace_id=target,
+        actor_ref="builder.user",
+        beta_data_source=selected_source,
+        acknowledge_beta_data_reset=bool(acknowledge_beta_data_reset),
+    )
+    if str(admitted.get("status") or "") == "superseded_runtime_selection":
+        raise ValueError("Project Trial placement was superseded by another runtime selection")
+    activation = (
+        admitted.get("trial_activation")
+        if isinstance(admitted.get("trial_activation"), Mapping)
+        else {}
+    )
+    activation_target = (
+        activation.get("target") if isinstance(activation.get("target"), Mapping) else {}
+    )
+    placements = (current.get("project") or {}).get("placements") or []
+    already_recorded = any(
+        isinstance(item, Mapping)
+        and str(item.get("kind") or "") == "trial"
+        and str(item.get("status") or "") == "active"
+        and str((item.get("result_ref") or {}).get("id") or "") == candidate_id
+        and str((item.get("target") or {}).get("webspace_id") or "") == target
+        for item in placements
+    )
+    if not already_recorded:
+        placed = workflow.record_project_placement(
+            workflow_kind,
+            workflow_id,
+            {
+                "kind": "trial",
+                "result_ref": {
+                    "kind": "candidate",
+                    "id": candidate_id,
+                    "version": str(delivery.get("release") or "").rpartition("@")[2],
+                    "digest": package_digest,
+                },
+                "target": {
+                    "zone": activation_target.get("zone"),
+                    "subnet_id": activation_target.get("subnet_id"),
+                    "webspace_id": target,
+                    "space_kind": "workspace",
+                },
+                "scenario_id": activation_target.get("scenario_id") or workflow_id,
+                "data_mode": activation.get("data_mode") or "snapshot",
+                "runtime_binding": activation.get("runtime_binding") or {},
+                "trial_activation_ref": activation.get("activation_id"),
+                "safety": activation.get("safety_evidence") or {},
+            },
+            expected_generation=int(current.get("generation") or 0),
+        )
+        current = (
+            placed.get("workflow")
+            if isinstance(placed.get("workflow"), Mapping)
+            else current
+        )
+    return {
+        "ok": True,
+        "candidate_id": candidate_id,
+        "release_digest": release_digest,
+        "target_webspace_id": target,
+        "runtime_selection": admitted.get("runtime_selection"),
+        "data_transition_selection": admitted.get("data_transition_selection"),
+        "runtime_refresh": admitted.get("runtime_refresh"),
+        "workflow_generation": current.get("generation"),
+        "execution_scope": _execution_scope(kind, project_id),
+    }
+
+
+@tool(
     "decide_project_trial",
     summary="Accept an exact Project Trial or return it for further work.",
     side_effects="local_write",
@@ -7030,6 +7185,25 @@ def get_workbench(object_type: str = DEFAULT_PROJECT_KIND, object_id: str = DEFA
         summary_state = "awaiting_clarification"
         current["summary"] = summary_state
         commands["retry_automation"] = False
+    automation_recovery = {"recovery_available": False, "recovery_command": None}
+    if phase == "automation" and implementation.get("status") == "failed":
+        try:
+            automation_recovery = get_automation(
+                kind,
+                project_id,
+                webspace_id,
+                _meta=_meta,
+            )
+        except Exception:
+            # The workbench remains readable if the operational Automation
+            # session is temporarily unavailable. Recovery simply stays
+            # hidden until the exact session can be proven recoverable.
+            automation_recovery = {
+                "recovery_available": False,
+                "recovery_command": None,
+            }
+        if automation_recovery.get("recovery_available"):
+            commands["recover_validated_automation"] = True
     current["execution_status"] = implementation.get("status") if phase == "automation" else prototype.get("status")
     current["summary_i18n"] = {"key": f"builder.workbench.state.{summary_state}", "fallback": current["summary"]}
     payload = {**project, "ownership": ownership, "title": title, "current": current, "phase": phase,
@@ -7051,6 +7225,10 @@ def get_workbench(object_type: str = DEFAULT_PROJECT_KIND, object_id: str = DEFA
             "context_digest": (state.get("context_packet") or {}).get("digest"),
             "source_message_ids": change.get("source_message_ids") or []}
     payload["data_profile"] = data_profile
+    payload["automation_recovery"] = {
+        "available": bool(automation_recovery.get("recovery_available")),
+        "command": automation_recovery.get("recovery_command"),
+    }
     return {**payload, "view": dict(payload)}
 
 
@@ -7247,7 +7425,138 @@ def append_discussion(text: str, object_type: str = DEFAULT_PROJECT_KIND, object
     return {"ok": True, "message": message, "disposition": "discussion_only"}
 
 
+
+
+
+def _ui_studio_projection(value: Mapping[str, Any]) -> dict[str, Any]:
+    experiment = value.get("experiment") if isinstance(value.get("experiment"), Mapping) else {}
+    options = []
+    selected = str(experiment.get("selected_option_id") or "").strip()
+    for item in experiment.get("options") or []:
+        if not isinstance(item, Mapping):
+            continue
+        evaluation = item.get("evaluation") if isinstance(item.get("evaluation"), Mapping) else {}
+        option_id = str(item.get("option_id") or "").strip()
+        options.append({
+            "option_id": option_id,
+            "label": item.get("label"),
+            "score": evaluation.get("score"),
+            "passed": bool(evaluation.get("passed")),
+            "hard_failures": int(evaluation.get("hard_failures") or 0),
+            "primary_ref": item.get("primary_ref"),
+            "layout_pattern": item.get("layout_pattern"),
+            "selected": option_id == selected,
+            "status_label": "Выбран" if option_id == selected else "Допущен" if evaluation.get("passed") else "Отклонён",
+        })
+    selected_option = next((item for item in options if item["selected"]), {})
+    budget = experiment.get("context_budget") if isinstance(experiment.get("context_budget"), Mapping) else {}
+    intent = experiment.get("intent") if isinstance(experiment.get("intent"), Mapping) else {}
+    provenance = intent.get("provenance") if isinstance(intent.get("provenance"), Mapping) else {}
+    provenance_kind = str(provenance.get("kind") or "").strip()
+    provenance_source = str(provenance.get("source") or "").strip()
+    provenance_model = str(provenance.get("model") or "").strip()
+    if provenance_kind == "benchmark":
+        intent_source_label = f"Эталон · {provenance_source or 'benchmark'}"
+    elif provenance_kind == "model":
+        intent_source_label = f"Обычная LLM · {provenance_model or provenance_source or 'model'}"
+    else:
+        intent_source_label = provenance_source or provenance_kind or None
+    return {
+        "ok": True,
+        "status": value.get("status") or experiment.get("status") or "not_started",
+        "status_label": "Эксперимент не создан" if not experiment else str(experiment.get("status") or "evaluated"),
+        "project_ref": value.get("project_ref"),
+        "experiment_id": experiment.get("experiment_id"),
+        "profile_ref": intent.get("profile_ref"),
+        "intent_id": intent.get("intent_id"),
+        "goal": (intent.get("goal") or {}).get("statement") if isinstance(intent.get("goal"), Mapping) else None,
+        "intent_source_label": intent_source_label,
+        "base_revision": experiment.get("base_revision"),
+        "selected_option_id": selected or None,
+        "selected_option_label": selected_option.get("label"),
+        "selected_score": selected_option.get("score"),
+        "staged_revision": experiment.get("staged_revision"),
+        "context_usage": (
+            f"{budget.get('input_bytes', 0)} / {budget.get('limit_bytes', 0)} bytes · "
+            f"{budget.get('included_widgets', 0)} of {budget.get('total_widgets', 0)} widgets"
+            if budget else None
+        ),
+        "context_truncated": bool(budget.get("truncated")),
+        "can_preview": bool(experiment and selected_option.get("passed")),
+        "options": options,
+        "experiment": dict(experiment) if experiment else None,
+    }
+
+
+@tool("get_ui_studio", summary="Read the latest isolated typed UI experiment for the selected project.", side_effects="none")
+def get_ui_studio(
+    object_type: str = DEFAULT_PROJECT_KIND,
+    object_id: str = DEFAULT_PROJECT_ID,
+) -> dict[str, Any]:
+    kind, project_id = _identity(object_type, object_id)
+    return _ui_studio_projection(ui_studio.state(kind, project_id))
+
+
+@tool("create_ui_studio_benchmark", summary="Compile and evaluate the Small Cities UI benchmark without changing its accepted revision.", side_effects="local_write")
+def create_ui_studio_benchmark(
+    object_type: str = DEFAULT_PROJECT_KIND,
+    object_id: str = DEFAULT_PROJECT_ID,
+) -> dict[str, Any]:
+    kind, project_id = _identity(object_type, object_id)
+    if project_id != "small_cities_analytics":
+        raise ValueError("small-cities.v1 is available only for the Small Cities benchmark project")
+    ui_studio.benchmark(kind, project_id, benchmark_id="small-cities.v1")
+    return _ui_studio_projection(ui_studio.state(kind, project_id))
+
+
+@tool("propose_ui_studio", summary="Use an ordinary configured LLM to propose compact UI intent; Codex is not involved.", side_effects="external_write")
+def propose_ui_studio(
+    prompt: str,
+    model: str,
+    reasoning_effort: str = "medium",
+    object_type: str = DEFAULT_PROJECT_KIND,
+    object_id: str = DEFAULT_PROJECT_ID,
+) -> dict[str, Any]:
+    kind, project_id = _identity(object_type, object_id)
+    return ui_studio.propose(
+        kind,
+        project_id,
+        prompt=prompt,
+        model=model,
+        reasoning_effort=reasoning_effort,
+    )
+
+
+@tool("select_ui_studio_option", summary="Select one passed UI Studio alternative without changing project source.", side_effects="local_write")
+def select_ui_studio_option(experiment_id: str, option_id: str) -> dict[str, Any]:
+    ui_studio.select(experiment_id, option_id)
+    result = ui_studio.inspect(experiment_id)
+    return _ui_studio_projection({
+        "status": "ready",
+        "project_ref": result.get("project_ref"),
+        "experiment": result,
+    })
+
+
+@tool("preview_ui_studio", summary="Stage one passed UI experiment and show its exact EXP revision in paired Preview.", side_effects="ui_navigation")
+def preview_ui_studio(
+    experiment_id: str,
+    option_id: str | None = None,
+    webspace_id: str | None = None,
+    _meta: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    return ui_studio.preview(
+        experiment_id,
+        option_id,
+        source_webspace_id=_preview_source_webspace_id(webspace_id, _meta),
+    )
+
 __all__ = [
+    "get_ui_studio",
+    "create_ui_studio_benchmark",
+    "propose_ui_studio",
+    "select_ui_studio_option",
+    "preview_ui_studio",
     "get_about", "list_icon_drafts",
     "generate_icon", "get_icon_generation",
     "get_clarification", "answer_clarification", "resume_clarification",

@@ -1,0 +1,28 @@
+{
+  "authority_requirements": [
+    "applications.read",
+    "development.read.tickets",
+    "development.write.tickets"
+  ],
+  "binding_definition_ref": "binding-definition:resource.records.applications",
+  "capability_ref": "capability:applications.records.manage",
+  "capability_version": "1.0.0",
+  "conformance_obligations": [
+    "capability_conformance"
+  ],
+  "definition_digest": "sha256:c0dbdc1bc89ac809daa8299a700e1179613f14055107649ee69117b71f7cad8f",
+  "entry_protocol": "adaos.skill.tools.v1",
+  "environment_constraints": {
+    "profile_classes": [
+      "local"
+    ],
+    "provider_features": []
+  },
+  "implementation_entrypoint": "resource.records.applications",
+  "modes": [
+    "production"
+  ],
+  "schema": "adaos.binding.definition.v1",
+  "state_support": [],
+  "version": "1.0.0"
+}

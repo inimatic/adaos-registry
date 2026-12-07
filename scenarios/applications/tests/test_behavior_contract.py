@@ -205,3 +205,96 @@ def test_subscription_review_rejects_another_selected_application():
     assert not enabled(action, state)
     state['selectedApplicationId'] = state['detailApplicationId'] = 'app-a'
     assert enabled(action, state)
+
+
+def intake_contract(tool):
+    with (PACKAGE / 'tests/fixtures/root_contracts.json').open(encoding='utf-8') as fixture:
+        return next(item for item in json.load(fixture) if item['id'] == tool)
+
+
+def test_publisher_review_replays_frozen_request_after_partial_result():
+    intake = WIDGETS['publisher-intake']
+    assert intake['inputs']['selectionIndicator'] == 'checkbox'
+    assert intake['inputs']['maxSelected'] == 50
+    select = command('publisher-intake', 'select', 'mutateState')
+    editor = command('publisher-intake-editor', 'submit', 'mutateState')
+    assert editor['id'] == WIDGETS['publisher-intake-editor']['inputs']['buttons'][0]['id']
+
+    def decision_row(report_id, revision, decision, reason):
+        row = resolve(select['params']['operations'][1]['value'], {}, {
+            'id': report_id, 'revision': revision})
+        patch = editor['params']['operations'][0]
+        state = {'intakeReport': report_id, 'intakeRevision': revision}
+        assert resolve(patch['match'], state) == {
+            'report_id': row['report_id'], 'expected_revision': row['expected_revision']}
+        row.update(resolve(patch['changes'], state, {
+            'values': {'decision': decision, 'reason_code': reason}}))
+        return row
+
+    rows = [decision_row('r1', 2, 'accept', 'confirmed'),
+            decision_row('r2', 4, 'declined', 'out_of_scope'),
+            decision_row('r3', 1, 'duplicate', 'known')]
+    state = {'selectedApplicationId': 'example', 'intakeRows': rows}
+    freeze = command('publisher-intake-review', 'click:review', 'updateState')
+    state.update(resolve(freeze['params'], state))
+    submit = command('publisher-intake-review', 'click:review')
+    retry = command('publisher-intake-review', 'click:retry')
+    assert submit['target'] == retry['target'] == 'applications.review_development_reports'
+    assert submit['idempotencyKey'] == retry['idempotencyKey'] == 'auto'
+    assert submit['idempotencyKeyStateKey'] == retry['idempotencyKeyStateKey'] == 'intakeKey'
+    state['intakeKey'] = 'review-123'
+    payload = resolve(submit['params'], state) | {'idempotency_key': state['intakeKey']}
+    contract = intake_contract(submit['target'])
+    jsonschema.validate(payload, contract['input_schema'])
+
+    partial = {'batch_id': 'batch-123', 'complete': False, 'results': [
+        {'report_id': 'r1', 'ok': True, 'status': 'accepted', 'revision': 3,
+         'ticket_refs': ['ticket-1']},
+        {'report_id': 'r2', 'ok': False, 'code': 'revision_conflict', 'current_revision': 5},
+        {'report_id': 'r3', 'ok': True, 'status': 'duplicate', 'revision': 2},
+    ]}
+    jsonschema.validate(partial, contract['output_schema']['properties']['result'])
+    state[submit['resultStateKey']] = partial
+    state['intakeRows'][1]['expected_revision'] = 5
+    replayed = resolve(retry['params'], state) | {'idempotency_key': state['intakeKey']}
+    assert replayed == payload
+    assert replayed['decisions'][1]['expected_revision'] == 4
+
+    outcomes = WIDGETS['publisher-intake-results']
+    rendered = resolve(outcomes['dataSource']['value'], state)
+    assert [(row['report_id'], row.get('status') or row.get('code')) for row in rendered] == [
+        ('r1', 'accepted'), ('r2', 'revision_conflict'), ('r3', 'duplicate')]
+    assert intake['inputs']['refresh'] is True
+
+    history = WIDGETS['publisher-intake-history']['dataSource']
+    assert resolve(history['arguments'], state) == {'application_id': 'example'}
+    assert history['resultPath'] == 'response.result.review_batches'
+    saved = partial | payload
+    restore = command('publisher-intake-history', 'click:show', 'updateState')
+    state.update(resolve(restore['params'], state, saved))
+    recover = command('publisher-intake-recovery', 'click:replay')
+    assert recover['target'] == submit['target']
+    assert resolve(recover['params'], state) == payload
+
+
+def test_publisher_draft_command_only_adds_accepted_tickets_at_observed_revision():
+    read = command('publisher-intake-plan', 'click:refresh')
+    write = command('publisher-intake-results', 'click:add')
+    assert read['target'] == 'applications.development.work_plan'
+    assert read['dryRun'] is True
+    assert write['target'] == 'applications.development.change_work_plan'
+    assert WIDGETS['publisher-intake-results']['actions'] == [write]
+    assert WIDGETS['publisher-intake-results']['inputs']['buttons'][0]['whenEquals'] == 'accepted'
+    state = {'selectedApplicationId': 'example'}
+    jsonschema.validate(resolve(read['params'], state), intake_contract(read['target'])['input_schema'])
+    state[read['resultStateKey']] = {'application_id': 'example', 'tracks': {
+        'development': {'revision': 0}, 'maintenance': {'revision': 8}}}
+    accepted = {'status': 'accepted', 'ticket_refs': ['ticket-1', 'ticket-2']}
+    payload = resolve(write['params'], state, accepted) | {'idempotency_key': 'add-123'}
+    jsonschema.validate(payload, intake_contract(write['target'])['input_schema'])
+    assert payload == {'application_id': 'example', 'track': 'development', 'action': 'add',
+                       'expected_revision': 0, 'idempotency_key': 'add-123',
+                       'data': {'ticket_ids': ['ticket-1', 'ticket-2']}}
+    assert write['errorStateKey'] == 'intakePlanError'
+    assert write['followups'] == [{'type': 'updateState', 'params': {'intakePlan': {}}}]
+    assert 'Only an explicit enqueue' in intake_contract(write['target'])['summary']

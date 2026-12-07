@@ -1,9 +1,12 @@
 schema: adaos.project.v1
 kind: project
 id: applications
-version: 0.1.67
+version: 0.1.76
 profiles:
 - adaos.system.applications.v1
+compatibility:
+  required_contracts:
+  - capability:applications.records.manage@^1.0.0
 components:
   owned:
   - ref: scenario:applications

@@ -1,0 +1,71 @@
+{
+  "schema": "adaos.application.catalog_test_proof.v1",
+  "status": "passed",
+  "project_id": "adaos_builder",
+  "version": "0.3.51",
+  "release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
+  "source_branch": "main",
+  "source_revision": "48de0b97d1dbc9a7d8ae9d6eb81cf79ec55a2e10",
+  "package_digests": [
+    "sha256:3cb5e2ef7c4e7a411797da81cf3d8d44a10f77f04dde7ef373ddaa805c313d8d",
+    "sha256:6da3320b7273184487d63c323bbc5bc47fa88f0331e317fbb9b8356b3b2c9eb9",
+    "sha256:76a4b2e9c39a8c7aefbb44511da81fd8b0b9152e2ddf952959a85a8443ec39d6",
+    "sha256:8110d35ea79c1005a5755cad7aa9fd5d5eb887b10003997c6fb70a0d5a468277",
+    "sha256:b2f3897b1e06261c26ebc9ae2ec21d7e93ab623a4294d9b0b47f1dab55e79da9",
+    "sha256:f1b21d9bf657224b3c4164cb924c2be6db263b89e23aa6c6c0a3a77b164fb71e",
+    "sha256:f53e7d75e00bfef89a355f0e6d5d6c468b0ef6d63a04184732e6489f9c9e7732"
+  ],
+  "source_snapshot_digest": "sha256:6f0d91bf79902911074b876fc713e76f0c61050bb896ce00c5853c43e226e45c",
+  "environment_digest": "sha256:21501c0ed2efae211abfc3f0b12c1d583382a76e08dadd829b65489b4312b059",
+  "candidate_acceptance_digest": "sha256:f5678b83ad0c2bf5545740fe4c2e7a48f22733c278e9c61058004775cda56470",
+  "test_receipt_digest": "sha256:ba3455c13939f398f6ad323108a87419be1e635815f130ddb37c3b12973a359e",
+  "test_plan": {
+    "schema": "adaos.project.test_plan.v1",
+    "suites": [
+      "scenario:builder",
+      "scenario:skill_preview",
+      "skill:builder_skill",
+      "skill:builder_sdk_control_skill",
+      "skill:builder_automation_skill"
+    ],
+    "complete_suite": true
+  },
+  "packages": [
+    {
+      "ref": "scenario:builder",
+      "log_sha256": "f47c67c442d313f781626325b5af122f7ab125f9be6fd67c0d181883e8d19a01",
+      "statuses": [
+        "passed"
+      ]
+    },
+    {
+      "ref": "scenario:skill_preview",
+      "log_sha256": "97105c3e129e21e8e046423dc8815da11f8e9d7154e9723bf81cf7855770941a",
+      "statuses": [
+        "passed"
+      ]
+    },
+    {
+      "ref": "skill:builder_skill",
+      "log_sha256": "3670d5a97b177b63aff26eddd1ec86ec55901d97cbbb76adcc80156a27e15bf9",
+      "statuses": [
+        "passed"
+      ]
+    },
+    {
+      "ref": "skill:builder_sdk_control_skill",
+      "log_sha256": "20ca30ca3ec09cdabe3051031b694c395cc3d3279552fc7cd463241dde4913ed",
+      "statuses": [
+        "passed"
+      ]
+    },
+    {
+      "ref": "skill:builder_automation_skill",
+      "log_sha256": "6d1f16e9765a1798fa2627f2ec3473ffab450863c2b9a66af345254ccffb4c10",
+      "statuses": [
+        "passed"
+      ]
+    }
+  ],
+  "proof_digest": "sha256:8b29fc25f42c8bd662fef3fa75200a9e9eef3c19a0d017b3750870a3afff1159"
+}

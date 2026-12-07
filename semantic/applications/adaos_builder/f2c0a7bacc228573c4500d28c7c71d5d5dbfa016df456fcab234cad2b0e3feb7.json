@@ -1,0 +1,364 @@
+{
+  "schema": "adaos.semantic_registry.application_release.v1",
+  "project_id": "adaos_builder",
+  "version": "0.3.51",
+  "application_ref": "application:adaos_builder",
+  "presentation_ref": "scenario:builder",
+  "project_release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
+  "source_ref": {
+    "schema": "adaos.artifact.source_ref.v1",
+    "forge": "adaos-root",
+    "repository": "inimatic/adaos-forge",
+    "revision": "48de0b97d1dbc9a7d8ae9d6eb81cf79ec55a2e10",
+    "path_scope": [
+      "subnets/sn_6acf0c01/nodes/8db40740-b3ff-44bf-baf5-9fb013b35b01/projects/adaos_builder/source/projects/adaos_builder/"
+    ]
+  },
+  "compilation_digest": "sha256:a6b09cfcc6ea39bbd31aa35d380f0123b4486eddba00ddd263e9c71705cb0963",
+  "semantic_revision_digest": "sha256:b20a053a44ec8f566cc89f74f5d19f7a81ed782cf9f307504396b2910a2828e2",
+  "requirements": [
+    {
+      "requirement_ref": "requirement:application.adaos_builder.ui",
+      "capability_ref": "capability:application.ui.render",
+      "contract_range": "^1.0.0",
+      "environment_target": {
+        "profile_ref": "profile:local/default",
+        "allowed_modes": [
+          "production"
+        ]
+      },
+      "policy_constraints": {
+        "locality": "remote_allowed",
+        "privacy": "application-declared",
+        "required_authorities": []
+      },
+      "evidence_threshold": {
+        "required_claim_kinds": [
+          "capability_conformance"
+        ],
+        "allow_stale": false
+      },
+      "schema": "adaos.application.requirement.v1",
+      "requirement_digest": "sha256:25516fada53dc475d154b761793601f9cfad8022b13a778259ec8ffc031ba853"
+    },
+    {
+      "requirement_ref": "requirement:application.adaos_builder.applications.build",
+      "capability_ref": "capability:applications.build",
+      "contract_range": "^1.0.0",
+      "environment_target": {
+        "profile_ref": "profile:local/default",
+        "allowed_modes": [
+          "production"
+        ]
+      },
+      "policy_constraints": {
+        "locality": "remote_allowed",
+        "privacy": "application-declared",
+        "required_authorities": []
+      },
+      "evidence_threshold": {
+        "required_claim_kinds": [
+          "capability_conformance"
+        ],
+        "allow_stale": false
+      },
+      "schema": "adaos.application.requirement.v1",
+      "requirement_digest": "sha256:ad07abb533cb46456ba8c29923f53f2fed9f9987ddf0cc45e132b8859e0d57a9"
+    }
+  ],
+  "portable_artifacts": {
+    "adaos.binding.definition.v1": [
+      "sha256:39c10c68006ef1f68872405043a965c0e9c6556a1c0610b51057597d40a210e1",
+      "sha256:5d967fe5f1e18d7ea9f36fca443eaaabd435c7597feadc38b01e7c2cdfb4b09a",
+      "sha256:b1c43acc9b83ee92afb193cffedc3364d34d72d25d95abfbe5e6ca9f63e84bea"
+    ],
+    "adaos.binding.delivery.v1": [
+      "sha256:3d6d33e5b9a3737ed0cd66f37ecc78b6b71379526701561009d24a2c73bfd2b8",
+      "sha256:4a7dba97909e2be0fbf5249b6a021f05b0486295744d309925c8d3427a994947",
+      "sha256:67c5e98e7f7ceed1b069a23388ed209b9e4e95e36f5fda65c9061d3965680c4d"
+    ],
+    "adaos.capability.contract.v1": [
+      "sha256:80af210724a692a94eb623e31ac23cf956097d50a78fc772613d55fd2a1e38d7",
+      "sha256:a4dc3b5b66af92883fb670dfe7f6d204b6dbc98787333b286e4a347e6a0c2c6a",
+      "sha256:bb413af827bcbb801ac8fb7640957b04d1f120a5f2da9f32c8d2a99aa97901a0"
+    ],
+    "adaos.evidence.claim.v1": [
+      "sha256:14171772c52a4414a26ca82fc94b6968d67d59bab9364fc0bec9fe63baebef7d",
+      "sha256:2d4b81b9c081b39cf4d868c68349227dd8334f5525c26bcbe8f4219b75d6e4ad",
+      "sha256:d4b75b060b7ab4ac11121038e4870b25502564201ce9b24ba7a7eb90f1f4a411"
+    ]
+  },
+  "distribution": {
+    "thin": {
+      "requirements_only": true,
+      "registry_required": true
+    },
+    "resolved": {
+      "project_release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
+      "package_closure": [
+        {
+          "schema": "adaos.artifact.package_ref.v1",
+          "kind": "scenario",
+          "artifact_id": "builder",
+          "version": "0.2.125",
+          "digest": "sha256:6da3320b7273184487d63c323bbc5bc47fa88f0331e317fbb9b8356b3b2c9eb9",
+          "manifest_digest": "sha256:602e02d6414865496a889eb86ba44fbaf3efadfc1e0842019ae8ee45f7d1272d",
+          "source_ref": {
+            "schema": "adaos.artifact.source_ref.v1",
+            "forge": "adaos-root",
+            "repository": "inimatic/adaos-forge",
+            "revision": "48de0b97d1dbc9a7d8ae9d6eb81cf79ec55a2e10",
+            "path_scope": [
+              "subnets/sn_6acf0c01/nodes/8db40740-b3ff-44bf-baf5-9fb013b35b01/projects/adaos_builder/source/scenarios/builder/"
+            ]
+          },
+          "builder_id": "adaos.package_builder.v1",
+          "build_policy_digest": "sha256:ef97a6c5b14fec011e626e2bc93a9e4d95911eb7b1313f58099c707b7e569bde",
+          "materialization_path": "scenarios/builder",
+          "schema_locks": []
+        },
+        {
+          "schema": "adaos.artifact.package_ref.v1",
+          "kind": "scenario",
+          "artifact_id": "prompt_engineer_scenario",
+          "version": "0.3.15",
+          "digest": "sha256:8110d35ea79c1005a5755cad7aa9fd5d5eb887b10003997c6fb70a0d5a468277",
+          "manifest_digest": "sha256:604fd1634b7baf010d4a997d3f4cda2947bdf86537d8b0cdb22cd3253b0facc9",
+          "source_ref": {
+            "schema": "adaos.artifact.source_ref.v1",
+            "forge": "adaos-root",
+            "repository": "inimatic/adaos-forge",
+            "revision": "48de0b97d1dbc9a7d8ae9d6eb81cf79ec55a2e10",
+            "path_scope": [
+              "subnets/sn_6acf0c01/nodes/8db40740-b3ff-44bf-baf5-9fb013b35b01/projects/adaos_builder/source/scenarios/prompt_engineer_scenario/"
+            ]
+          },
+          "builder_id": "adaos.package_builder.v1",
+          "build_policy_digest": "sha256:ef97a6c5b14fec011e626e2bc93a9e4d95911eb7b1313f58099c707b7e569bde",
+          "materialization_path": "scenarios/prompt_engineer_scenario",
+          "schema_locks": []
+        },
+        {
+          "schema": "adaos.artifact.package_ref.v1",
+          "kind": "scenario",
+          "artifact_id": "skill_preview",
+          "version": "0.1.8",
+          "digest": "sha256:f53e7d75e00bfef89a355f0e6d5d6c468b0ef6d63a04184732e6489f9c9e7732",
+          "manifest_digest": "sha256:8b367ba75c0f8ffb91b944dc2c38b9941a61f183e4f96ce489fa1c2640628705",
+          "source_ref": {
+            "schema": "adaos.artifact.source_ref.v1",
+            "forge": "adaos-root",
+            "repository": "inimatic/adaos-forge",
+            "revision": "48de0b97d1dbc9a7d8ae9d6eb81cf79ec55a2e10",
+            "path_scope": [
+              "subnets/sn_6acf0c01/nodes/8db40740-b3ff-44bf-baf5-9fb013b35b01/projects/adaos_builder/source/scenarios/skill_preview/"
+            ]
+          },
+          "builder_id": "adaos.package_builder.v1",
+          "build_policy_digest": "sha256:ef97a6c5b14fec011e626e2bc93a9e4d95911eb7b1313f58099c707b7e569bde",
+          "materialization_path": "scenarios/skill_preview",
+          "schema_locks": []
+        },
+        {
+          "schema": "adaos.artifact.package_ref.v1",
+          "kind": "skill",
+          "artifact_id": "builder_automation_skill",
+          "version": "0.2.10",
+          "digest": "sha256:76a4b2e9c39a8c7aefbb44511da81fd8b0b9152e2ddf952959a85a8443ec39d6",
+          "manifest_digest": "sha256:9f360b9452418cdd4a520400afb15ab56c368770a58be424f6c1eea0688d5a36",
+          "source_ref": {
+            "schema": "adaos.artifact.source_ref.v1",
+            "forge": "adaos-root",
+            "repository": "inimatic/adaos-forge",
+            "revision": "48de0b97d1dbc9a7d8ae9d6eb81cf79ec55a2e10",
+            "path_scope": [
+              "subnets/sn_6acf0c01/nodes/8db40740-b3ff-44bf-baf5-9fb013b35b01/projects/adaos_builder/source/skills/builder_automation_skill/"
+            ]
+          },
+          "builder_id": "adaos.package_builder.v1",
+          "build_policy_digest": "sha256:ef97a6c5b14fec011e626e2bc93a9e4d95911eb7b1313f58099c707b7e569bde",
+          "materialization_path": "skills/builder_automation_skill",
+          "schema_locks": []
+        },
+        {
+          "schema": "adaos.artifact.package_ref.v1",
+          "kind": "skill",
+          "artifact_id": "builder_sdk_control_skill",
+          "version": "0.2.38",
+          "digest": "sha256:b2f3897b1e06261c26ebc9ae2ec21d7e93ab623a4294d9b0b47f1dab55e79da9",
+          "manifest_digest": "sha256:d79ec485f107f8432220f4b77a9c795e6e42011b40843cbed025bd3df6d3ed6b",
+          "source_ref": {
+            "schema": "adaos.artifact.source_ref.v1",
+            "forge": "adaos-root",
+            "repository": "inimatic/adaos-forge",
+            "revision": "48de0b97d1dbc9a7d8ae9d6eb81cf79ec55a2e10",
+            "path_scope": [
+              "subnets/sn_6acf0c01/nodes/8db40740-b3ff-44bf-baf5-9fb013b35b01/projects/adaos_builder/source/skills/builder_sdk_control_skill/"
+            ]
+          },
+          "builder_id": "adaos.package_builder.v1",
+          "build_policy_digest": "sha256:ef97a6c5b14fec011e626e2bc93a9e4d95911eb7b1313f58099c707b7e569bde",
+          "materialization_path": "skills/builder_sdk_control_skill",
+          "schema_locks": []
+        },
+        {
+          "schema": "adaos.artifact.package_ref.v1",
+          "kind": "skill",
+          "artifact_id": "builder_skill",
+          "version": "0.4.78",
+          "digest": "sha256:3cb5e2ef7c4e7a411797da81cf3d8d44a10f77f04dde7ef373ddaa805c313d8d",
+          "manifest_digest": "sha256:9a05f85a343e4cd4f6359b81f1b002c2c157d686670baced0bcf381cebfeb5f1",
+          "source_ref": {
+            "schema": "adaos.artifact.source_ref.v1",
+            "forge": "adaos-root",
+            "repository": "inimatic/adaos-forge",
+            "revision": "48de0b97d1dbc9a7d8ae9d6eb81cf79ec55a2e10",
+            "path_scope": [
+              "subnets/sn_6acf0c01/nodes/8db40740-b3ff-44bf-baf5-9fb013b35b01/projects/adaos_builder/source/skills/builder_skill/"
+            ]
+          },
+          "builder_id": "adaos.package_builder.v1",
+          "build_policy_digest": "sha256:ef97a6c5b14fec011e626e2bc93a9e4d95911eb7b1313f58099c707b7e569bde",
+          "materialization_path": "skills/builder_skill",
+          "schema_locks": [],
+          "workflow_lock": {
+            "lock_id": "workflow:builder.change@1.2.0",
+            "digest": "sha256:d68f723e09b06dda8c230dad3cb06dedf0499aa3028f36e10613fbd401d99f0b"
+          },
+          "conversational_lock": {
+            "lock_id": "conversational:skill:builder_skill@0.4.78",
+            "digest": "sha256:02c26b9916fccc9a87462c7179354593893f2ab6c3987d334532967a1528506d"
+          },
+          "workflow_validation_lock": {
+            "lock_id": "workflow-validation:builder.change@1.2.0",
+            "digest": "sha256:fec9a56678f78ce30399991f546d7a2806b617e18e8a984250b264cd8ae7b3c6"
+          },
+          "workflow_adapter_locks": [
+            {
+              "adapter_id": "builder.codex.run",
+              "kind": "activity",
+              "contract_digest": "sha256:c07d9f814b09188d725b6c37068b92f5be929964ca73a7d01b6222cb2a1409d0",
+              "owner": {
+                "scope": "platform",
+                "package": null
+              }
+            },
+            {
+              "adapter_id": "builder.prototype.derive",
+              "kind": "activity",
+              "contract_digest": "sha256:cd3a8aa84471ccab0ad36f4633c030f8584f5ba7d7ca6879a3b0ae1da5f9a001",
+              "owner": {
+                "scope": "platform",
+                "package": null
+              }
+            },
+            {
+              "adapter_id": "builder.publication.publish",
+              "kind": "activity",
+              "contract_digest": "sha256:836ca401d6a83e6bc00fa53e83964028c6677cdabf637c076837d2d736ab7547",
+              "owner": {
+                "scope": "platform",
+                "package": null
+              }
+            },
+            {
+              "adapter_id": "builder.trial.activate",
+              "kind": "activity",
+              "contract_digest": "sha256:d2327f261f701fbbf4ed8d7ef7109b9c984e25fbac6c979a63ede2b34b593069",
+              "owner": {
+                "scope": "platform",
+                "package": null
+              }
+            },
+            {
+              "adapter_id": "builder.codex.run.compensate",
+              "kind": "compensation",
+              "contract_digest": "sha256:c1eddb452242a913abd8a64be8e6600d6526ca5341699c6dac01015fc3378d3c",
+              "owner": {
+                "scope": "platform",
+                "package": null
+              }
+            },
+            {
+              "adapter_id": "builder.prototype.derive.compensate",
+              "kind": "compensation",
+              "contract_digest": "sha256:3b0edfb5e5e4ac6a4c98d54b76d60f0fa1bea7af03828c52e5284fc3a4ae9d12",
+              "owner": {
+                "scope": "platform",
+                "package": null
+              }
+            },
+            {
+              "adapter_id": "always",
+              "kind": "guard",
+              "contract_digest": "sha256:ffb915119cad9dd771564b8ec46785c0f52ce58b5e443b4de64c8c4d598f7545",
+              "owner": {
+                "scope": "platform",
+                "package": null
+              }
+            }
+          ],
+          "workflow_binding_digest": "sha256:f92bdd2a0b2e60c77806da141bd1dec28312b981adbf11c6b78a2a54f240d8ae",
+          "workflow_role_policy_digest": "sha256:04b4065a68510522b05963a2180253dbbe860538fe1d88416f959b58d6df82a4"
+        },
+        {
+          "schema": "adaos.artifact.package_ref.v1",
+          "kind": "skill",
+          "artifact_id": "prompt_engineer_skill",
+          "version": "0.7.11",
+          "digest": "sha256:f1b21d9bf657224b3c4164cb924c2be6db263b89e23aa6c6c0a3a77b164fb71e",
+          "manifest_digest": "sha256:27cffcd2bf1dc0fed275cddf9bc31a8cfb38e4de6f9e689cae2931521decf945",
+          "source_ref": {
+            "schema": "adaos.artifact.source_ref.v1",
+            "forge": "adaos-root",
+            "repository": "inimatic/adaos-forge",
+            "revision": "48de0b97d1dbc9a7d8ae9d6eb81cf79ec55a2e10",
+            "path_scope": [
+              "subnets/sn_6acf0c01/nodes/8db40740-b3ff-44bf-baf5-9fb013b35b01/projects/adaos_builder/source/skills/prompt_engineer_skill/"
+            ]
+          },
+          "builder_id": "adaos.package_builder.v1",
+          "build_policy_digest": "sha256:ef97a6c5b14fec011e626e2bc93a9e4d95911eb7b1313f58099c707b7e569bde",
+          "materialization_path": "skills/prompt_engineer_skill",
+          "schema_locks": []
+        },
+        {
+          "schema": "adaos.artifact.package_ref.v1",
+          "kind": "skill",
+          "artifact_id": "voice_chat_skill",
+          "version": "0.7.8",
+          "digest": "sha256:88b3f475d5765ada7374f07a81149221e5788bef885b93adf464eb451faf409c",
+          "manifest_digest": "sha256:bad55e4d0152325f4a25870fb9881b4d79a3c1adfae5ce449955912ce5e173b9",
+          "source_ref": {
+            "schema": "adaos.artifact.source_ref.v1",
+            "forge": "content-addressed-dev",
+            "repository": "adaos-dev:sn_6acf0c01:8db40740-b3ff-44bf-baf5-9fb013b35b01",
+            "revision": "sha256:376cfc5074d765eba3ebadcc6bace2124d4d0db464812b5f1868c85b57c740cc",
+            "path_scope": [
+              "skills/voice_chat_skill/"
+            ]
+          },
+          "builder_id": "adaos.package_builder.v1",
+          "build_policy_digest": "sha256:ef97a6c5b14fec011e626e2bc93a9e4d95911eb7b1313f58099c707b7e569bde",
+          "materialization_path": "skills/voice_chat_skill",
+          "schema_locks": []
+        }
+      ],
+      "portable_artifact_digests": [
+        "sha256:14171772c52a4414a26ca82fc94b6968d67d59bab9364fc0bec9fe63baebef7d",
+        "sha256:2d4b81b9c081b39cf4d868c68349227dd8334f5525c26bcbe8f4219b75d6e4ad",
+        "sha256:39c10c68006ef1f68872405043a965c0e9c6556a1c0610b51057597d40a210e1",
+        "sha256:3d6d33e5b9a3737ed0cd66f37ecc78b6b71379526701561009d24a2c73bfd2b8",
+        "sha256:4a7dba97909e2be0fbf5249b6a021f05b0486295744d309925c8d3427a994947",
+        "sha256:5d967fe5f1e18d7ea9f36fca443eaaabd435c7597feadc38b01e7c2cdfb4b09a",
+        "sha256:67c5e98e7f7ceed1b069a23388ed209b9e4e95e36f5fda65c9061d3965680c4d",
+        "sha256:80af210724a692a94eb623e31ac23cf956097d50a78fc772613d55fd2a1e38d7",
+        "sha256:a4dc3b5b66af92883fb670dfe7f6d204b6dbc98787333b286e4a347e6a0c2c6a",
+        "sha256:b1c43acc9b83ee92afb193cffedc3364d34d72d25d95abfbe5e6ca9f63e84bea",
+        "sha256:bb413af827bcbb801ac8fb7640957b04d1f120a5f2da9f32c8d2a99aa97901a0",
+        "sha256:d4b75b060b7ab4ac11121038e4870b25502564201ce9b24ba7a7eb90f1f4a411"
+      ]
+    }
+  },
+  "projection_digest": "sha256:09d0e7e0aa49ec5c577f0283b14415fcbe3c3b7dc8c0d1bddc25b80823b9f6e0"
+}

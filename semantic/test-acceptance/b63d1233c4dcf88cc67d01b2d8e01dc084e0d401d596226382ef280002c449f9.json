@@ -1,0 +1,50 @@
+{
+  "schema": "adaos.application.catalog_test_proof.v1",
+  "status": "passed",
+  "project_id": "applications",
+  "version": "0.1.76",
+  "release_digest": "sha256:b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9",
+  "source_branch": "main",
+  "source_revision": "b5dc777d8149b0faf8705d459c1eb2755ea937c6",
+  "package_digests": [
+    "sha256:cafc189fc9ac90dcf9ac364acb00968a48bfddcdde38809b9f337b4d9726dc65",
+    "sha256:f188422628d5fadd015f4aeb049049fe4cd352b0c93712a0fcf0bc617d6b3ad8"
+  ],
+  "source_snapshot_digest": "sha256:0444fadae45bb14adb0c200e7d74bd87a2bbac93c455de4addb5c70052f8a8d6",
+  "environment_digest": "sha256:c1aad47ebfd26dc7d52808cb77f6a04b1c3a08677a0aff18e1d0da48487d57aa",
+  "candidate_acceptance_digest": "sha256:636f9f2a5ad860baeba8eb877424636d17720fd22cdf7984564f81b09924d103",
+  "test_receipt_digest": "sha256:73a684b0a1290006e26aeeb5df1dc1984ec2a2caa6d914572b7bd432b9cb3a22",
+  "test_plan": {
+    "schema": "adaos.project.test_plan.v1",
+    "suites": [
+      "project:applications",
+      "scenario:applications",
+      "skill:applications_skill"
+    ],
+    "complete_suite": true
+  },
+  "packages": [
+    {
+      "ref": "project:applications",
+      "log_sha256": "efac444b82238ae8044b2b36bfee972cc0ec9ed65c3ea157aaf7da1bec210ff1",
+      "statuses": [
+        "passed"
+      ]
+    },
+    {
+      "ref": "scenario:applications",
+      "log_sha256": "e478222f94213482423496bd926df770cde4935cbc3b65b9a853a9143e9e58ea",
+      "statuses": [
+        "passed"
+      ]
+    },
+    {
+      "ref": "skill:applications_skill",
+      "log_sha256": "af2d4b67765da88f1e16f40c69b5d46f487e94b1f9b369b1dc9c08d66b91e28d",
+      "statuses": [
+        "passed"
+      ]
+    }
+  ],
+  "proof_digest": "sha256:49e62083c93136e400cf158242d9b65802a7ba53eaef9aeeb3c41c3aed3f82e0"
+}

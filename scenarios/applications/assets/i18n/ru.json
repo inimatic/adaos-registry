@@ -373,5 +373,15 @@
   "dashboard.details.command.remove": "Удалить приложение",
   "dashboard.details.command.delete-development": "Удалить разработку",
   "widgets.review-actions.buttons.cancel-review.label": "Отмена",
-  "dashboard.beta.expires_at": "Beta доступна до"
+  "dashboard.beta.expires_at": "Beta доступна до",
+  "dashboard.position.checked_at": "Проверено",
+  "dashboard.position.finalization_blocker": "Приём в Stable",
+  "dashboard.position.finalize_reason.RuntimeOperationPending": "Проверьте текущую операцию",
+  "dashboard.position.finalize_reason.SelectBetaBeforeFinalize": "Сначала выберите эту Beta",
+  "dashboard.position.finalize_reason.RuntimeIntegrityUnavailable": "Проверка целостности Beta не прошла",
+  "dashboard.position.finalize_reason.TrialHealthUnverified": "Нужна проверка готовности Trial",
+  "dashboard.position.finalize_reason.TrialPackageUnavailable": "Пакет этой Beta отсутствует",
+  "dashboard.position.finalize_reason.candidate_source_unavailable": "Снимок исходников проверенной Beta отсутствует",
+  "dashboard.release.share_link": "Поделиться по ссылке",
+  "dashboard.release.install_link": "Установить по ссылке"
 }

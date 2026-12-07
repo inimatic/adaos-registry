@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated_at": "2026-11-29T07:37:17+00:00",
+  "updated_at": "2026-12-04T15:13:36+00:00",
   "skills": [
     {
       "kind": "skill",
@@ -70,8 +70,8 @@
       "kind": "skill",
       "id": "applications_skill",
       "name": "applications_skill",
-      "version": "0.1.17",
-      "updated_at": "2026-11-16T14:24:54+00:00",
+      "version": "0.1.19",
+      "updated_at": "2026-12-04T15:13:36+00:00",
       "path": "skills/applications_skill",
       "manifest": "skills/applications_skill/skill.yaml",
       "source": {
@@ -89,9 +89,9 @@
       "activation": {
         "mode": "package_lock",
         "project_id": "applications",
-        "release": "applications@0.1.67",
-        "release_digest": "sha256:03615f0d5b6d0d6932177dc69b72967b27a1d66829e64f8084383df899f55cf8",
-        "package_digest": "sha256:4bb829c4bf3c7ebe1deebc96fad6d11029747c9c1f39ea0cc8991fa7c3b95810"
+        "release": "applications@0.1.76",
+        "release_digest": "sha256:b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9",
+        "package_digest": "sha256:cafc189fc9ac90dcf9ac364acb00968a48bfddcdde38809b9f337b4d9726dc65"
       },
       "tools_count": 8
     },
@@ -128,7 +128,7 @@
       "id": "builder_automation_skill",
       "name": "builder_automation_skill",
       "version": "0.2.10",
-      "updated_at": "2026-11-06T03:41:03+00:00",
+      "updated_at": "2026-12-02T07:42:11+00:00",
       "path": "skills/builder_automation_skill",
       "manifest": "skills/builder_automation_skill/skill.yaml",
       "source": {
@@ -146,9 +146,9 @@
       "activation": {
         "mode": "package_lock",
         "project_id": "adaos_builder",
-        "release": "adaos_builder@0.3.42",
-        "release_digest": "sha256:b639278a6b3fce82ec19f2491708b0bfc48a663773e73511ed66a9123ba55946",
-        "package_digest": "sha256:9d4a342f78a7f7069cc9766e60f845f4c9cd0f3fc8187af1a55c1d318cf50fd1"
+        "release": "adaos_builder@0.3.51",
+        "release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
+        "package_digest": "sha256:76a4b2e9c39a8c7aefbb44511da81fd8b0b9152e2ddf952959a85a8443ec39d6"
       },
       "tools_count": 3
     },
@@ -178,8 +178,8 @@
       "kind": "skill",
       "id": "builder_sdk_control_skill",
       "name": "builder_sdk_control_skill",
-      "version": "0.2.29",
-      "updated_at": "2026-11-06T03:41:03+00:00",
+      "version": "0.2.38",
+      "updated_at": "2026-12-02T07:42:11+00:00",
       "path": "skills/builder_sdk_control_skill",
       "manifest": "skills/builder_sdk_control_skill/skill.yaml",
       "source": {
@@ -197,18 +197,18 @@
       "activation": {
         "mode": "package_lock",
         "project_id": "adaos_builder",
-        "release": "adaos_builder@0.3.42",
-        "release_digest": "sha256:b639278a6b3fce82ec19f2491708b0bfc48a663773e73511ed66a9123ba55946",
-        "package_digest": "sha256:0eef8cd6506e84969ef9a43c84974f7b7a3ff52c1d7874de5f15d5a361ff2739"
+        "release": "adaos_builder@0.3.51",
+        "release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
+        "package_digest": "sha256:b2f3897b1e06261c26ebc9ae2ec21d7e93ab623a4294d9b0b47f1dab55e79da9"
       },
-      "tools_count": 87
+      "tools_count": 96
     },
     {
       "kind": "skill",
       "id": "builder_skill",
       "name": "builder_skill",
-      "version": "0.4.50",
-      "updated_at": "2026-11-06T03:41:03+00:00",
+      "version": "0.4.78",
+      "updated_at": "2026-12-02T07:42:11+00:00",
       "path": "skills/builder_skill",
       "manifest": "skills/builder_skill/skill.yaml",
       "source": {
@@ -226,9 +226,9 @@
       "activation": {
         "mode": "package_lock",
         "project_id": "adaos_builder",
-        "release": "adaos_builder@0.3.42",
-        "release_digest": "sha256:b639278a6b3fce82ec19f2491708b0bfc48a663773e73511ed66a9123ba55946",
-        "package_digest": "sha256:0cba00832b1f979901b3d374672639dad9b79c7690b20cd59a013938d2e46e75"
+        "release": "adaos_builder@0.3.51",
+        "release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
+        "package_digest": "sha256:3cb5e2ef7c4e7a411797da81cf3d8d44a10f77f04dde7ef373ddaa805c313d8d"
       },
       "tools_count": 35
     },
@@ -967,7 +967,7 @@
       "id": "prompt_engineer_skill",
       "name": "prompt_engineer_skill",
       "version": "0.7.11",
-      "updated_at": "2026-11-06T03:41:03+00:00",
+      "updated_at": "2026-12-02T07:42:11+00:00",
       "path": "skills/prompt_engineer_skill",
       "manifest": "skills/prompt_engineer_skill/skill.yaml",
       "source": {
@@ -985,9 +985,9 @@
       "activation": {
         "mode": "package_lock",
         "project_id": "adaos_builder",
-        "release": "adaos_builder@0.3.42",
-        "release_digest": "sha256:b639278a6b3fce82ec19f2491708b0bfc48a663773e73511ed66a9123ba55946",
-        "package_digest": "sha256:40e66e3e02ccb865fc0dbc069b1a0103ab66bf29dde36a1bb696f80340168be0"
+        "release": "adaos_builder@0.3.51",
+        "release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
+        "package_digest": "sha256:f1b21d9bf657224b3c4164cb924c2be6db263b89e23aa6c6c0a3a77b164fb71e"
       },
       "tools_count": 27
     },
@@ -1520,7 +1520,7 @@
       "id": "voice_chat_skill",
       "name": "voice_chat_skill",
       "version": "0.7.8",
-      "updated_at": "2026-11-29T07:37:17+00:00",
+      "updated_at": "2026-12-02T07:42:11+00:00",
       "path": "skills/voice_chat_skill",
       "manifest": "skills/voice_chat_skill/skill.yaml",
       "source": {
@@ -1537,9 +1537,9 @@
       "tools_count": 8,
       "activation": {
         "mode": "package_lock",
-        "project_id": "web_desktop",
-        "release": "web_desktop@0.3.106",
-        "release_digest": "sha256:fa8fe74b2040120b2a95b9a282669f41d63710cdd9bf46cadf3e2556a3dd4ff1",
+        "project_id": "adaos_builder",
+        "release": "adaos_builder@0.3.51",
+        "release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
         "package_digest": "sha256:88b3f475d5765ada7374f07a81149221e5788bef885b93adf464eb451faf409c"
       }
     },
@@ -1698,18 +1698,18 @@
       "kind": "scenario",
       "id": "applications",
       "name": "applications",
-      "version": "0.1.97",
-      "updated_at": "2026-11-16T14:24:54+00:00",
+      "version": "0.1.104",
+      "updated_at": "2026-12-04T15:13:36+00:00",
       "path": "scenarios/applications",
       "manifest": "scenarios/applications/scenario.yaml",
       "source": {
         "path": "scenarios/applications",
         "manifest": "scenarios/applications/scenario.yaml",
-        "forge": "content-addressed-dev",
-        "repository": "adaos-dev:sn_6acf0c01:8db40740-b3ff-44bf-baf5-9fb013b35b01",
-        "revision": "sha256:102b9b77b9abc2c0e2159787afcb61dd89538aa013cf75e3016ef18e29eeaee6",
+        "forge": "adaos-root",
+        "repository": "inimatic/adaos-forge",
+        "revision": "b5dc777d8149b0faf8705d459c1eb2755ea937c6",
         "path_scope": [
-          "projects/applications/"
+          "subnets/sn_6acf0c01/nodes/8db40740-b3ff-44bf-baf5-9fb013b35b01/projects/applications/source/projects/applications/"
         ]
       },
       "install": {
@@ -1742,17 +1742,17 @@
       "activation": {
         "mode": "package_lock",
         "project_id": "applications",
-        "release": "applications@0.1.67",
-        "release_digest": "sha256:03615f0d5b6d0d6932177dc69b72967b27a1d66829e64f8084383df899f55cf8",
-        "package_digest": "sha256:d82804ad93fbc46c3faa411e48bafc03c34f4370091b679dd03474f24daf933f"
+        "release": "applications@0.1.76",
+        "release_digest": "sha256:b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9",
+        "package_digest": "sha256:f188422628d5fadd015f4aeb049049fe4cd352b0c93712a0fcf0bc617d6b3ad8"
       },
       "channels": {
         "stable": {
-          "release": "applications@0.1.67",
-          "release_digest": "sha256:03615f0d5b6d0d6932177dc69b72967b27a1d66829e64f8084383df899f55cf8",
-          "source_revision": "sha256:102b9b77b9abc2c0e2159787afcb61dd89538aa013cf75e3016ef18e29eeaee6",
-          "package_digest": "sha256:d82804ad93fbc46c3faa411e48bafc03c34f4370091b679dd03474f24daf933f",
-          "version": "0.1.97"
+          "release": "applications@0.1.76",
+          "release_digest": "sha256:b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9",
+          "source_revision": "b5dc777d8149b0faf8705d459c1eb2755ea937c6",
+          "package_digest": "sha256:f188422628d5fadd015f4aeb049049fe4cd352b0c93712a0fcf0bc617d6b3ad8",
+          "version": "0.1.104"
         }
       }
     },
@@ -1760,18 +1760,18 @@
       "kind": "scenario",
       "id": "builder",
       "name": "builder",
-      "version": "0.2.115",
-      "updated_at": "2026-11-06T03:41:03+00:00",
+      "version": "0.2.125",
+      "updated_at": "2026-12-02T07:42:11+00:00",
       "path": "scenarios/builder",
       "manifest": "scenarios/builder/scenario.yaml",
       "source": {
         "path": "scenarios/builder",
         "manifest": "scenarios/builder/scenario.yaml",
-        "forge": "content-addressed-dev",
-        "repository": "adaos-dev:sn_6acf0c01:8db40740-b3ff-44bf-baf5-9fb013b35b01",
-        "revision": "sha256:419b65998933818dc0f3274e2f08b393a8237f421d9ff191938cb06a2006a8d2",
+        "forge": "adaos-root",
+        "repository": "inimatic/adaos-forge",
+        "revision": "48de0b97d1dbc9a7d8ae9d6eb81cf79ec55a2e10",
         "path_scope": [
-          "projects/adaos_builder/"
+          "subnets/sn_6acf0c01/nodes/8db40740-b3ff-44bf-baf5-9fb013b35b01/projects/adaos_builder/source/projects/adaos_builder/"
         ]
       },
       "install": {
@@ -1795,17 +1795,17 @@
       "activation": {
         "mode": "package_lock",
         "project_id": "adaos_builder",
-        "release": "adaos_builder@0.3.42",
-        "release_digest": "sha256:b639278a6b3fce82ec19f2491708b0bfc48a663773e73511ed66a9123ba55946",
-        "package_digest": "sha256:0bc61280d319dfd1ed6862e801d7f4c4b87fe98f6d72e3ed60476e82bbce0746"
+        "release": "adaos_builder@0.3.51",
+        "release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
+        "package_digest": "sha256:6da3320b7273184487d63c323bbc5bc47fa88f0331e317fbb9b8356b3b2c9eb9"
       },
       "channels": {
         "stable": {
-          "release": "adaos_builder@0.3.42",
-          "release_digest": "sha256:b639278a6b3fce82ec19f2491708b0bfc48a663773e73511ed66a9123ba55946",
-          "source_revision": "sha256:419b65998933818dc0f3274e2f08b393a8237f421d9ff191938cb06a2006a8d2",
-          "package_digest": "sha256:0bc61280d319dfd1ed6862e801d7f4c4b87fe98f6d72e3ed60476e82bbce0746",
-          "version": "0.2.115"
+          "release": "adaos_builder@0.3.51",
+          "release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
+          "source_revision": "48de0b97d1dbc9a7d8ae9d6eb81cf79ec55a2e10",
+          "package_digest": "sha256:6da3320b7273184487d63c323bbc5bc47fa88f0331e317fbb9b8356b3b2c9eb9",
+          "version": "0.2.125"
         }
       }
     },
@@ -2094,7 +2094,7 @@
       "id": "prompt_engineer_scenario",
       "name": "prompt_engineer_scenario",
       "version": "0.3.15",
-      "updated_at": "2026-11-06T03:41:03+00:00",
+      "updated_at": "2026-12-02T07:42:11+00:00",
       "path": "scenarios/prompt_engineer_scenario",
       "manifest": "scenarios/prompt_engineer_scenario/scenario.yaml",
       "source": {
@@ -2117,9 +2117,9 @@
       "activation": {
         "mode": "package_lock",
         "project_id": "adaos_builder",
-        "release": "adaos_builder@0.3.42",
-        "release_digest": "sha256:b639278a6b3fce82ec19f2491708b0bfc48a663773e73511ed66a9123ba55946",
-        "package_digest": "sha256:dc96cb929cd446e01a062758f1b319ee8ca3f7bf33c5924c82eda2787e3d3e97"
+        "release": "adaos_builder@0.3.51",
+        "release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
+        "package_digest": "sha256:8110d35ea79c1005a5755cad7aa9fd5d5eb887b10003997c6fb70a0d5a468277"
       }
     },
     {
@@ -2252,7 +2252,7 @@
       "id": "skill_preview",
       "name": "skill_preview",
       "version": "0.1.8",
-      "updated_at": "2026-11-06T03:41:03+00:00",
+      "updated_at": "2026-12-02T07:42:11+00:00",
       "path": "scenarios/skill_preview",
       "manifest": "scenarios/skill_preview/scenario.yaml",
       "source": {
@@ -2279,9 +2279,9 @@
       "activation": {
         "mode": "package_lock",
         "project_id": "adaos_builder",
-        "release": "adaos_builder@0.3.42",
-        "release_digest": "sha256:b639278a6b3fce82ec19f2491708b0bfc48a663773e73511ed66a9123ba55946",
-        "package_digest": "sha256:4cb1ad036097bd975874877090d5789482e6a4f77a760438f529796de0b5c546"
+        "release": "adaos_builder@0.3.51",
+        "release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
+        "package_digest": "sha256:f53e7d75e00bfef89a355f0e6d5d6c468b0ef6d63a04184732e6489f9c9e7732"
       }
     },
     {
@@ -2514,8 +2514,8 @@
       "kind": "project",
       "id": "adaos_builder",
       "name": "adaos_builder",
-      "version": "0.3.42",
-      "updated_at": "2026-11-06T03:41:03+00:00",
+      "version": "0.3.51",
+      "updated_at": "2026-12-02T07:42:11+00:00",
       "path": "projects/adaos_builder",
       "manifest": "projects/adaos_builder/project.yaml",
       "source": {
@@ -2629,18 +2629,18 @@
       "activation": {
         "mode": "package_lock",
         "project_id": "adaos_builder",
-        "release": "adaos_builder@0.3.42",
-        "release_digest": "sha256:b639278a6b3fce82ec19f2491708b0bfc48a663773e73511ed66a9123ba55946",
+        "release": "adaos_builder@0.3.51",
+        "release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
         "primary_component": "scenario:builder",
-        "package_digest": "sha256:0bc61280d319dfd1ed6862e801d7f4c4b87fe98f6d72e3ed60476e82bbce0746"
+        "package_digest": "sha256:6da3320b7273184487d63c323bbc5bc47fa88f0331e317fbb9b8356b3b2c9eb9"
       },
       "channels": {
         "stable": {
-          "version": "0.3.42",
-          "release": "adaos_builder@0.3.42",
-          "release_digest": "sha256:b639278a6b3fce82ec19f2491708b0bfc48a663773e73511ed66a9123ba55946",
-          "source_revision": "sha256:419b65998933818dc0f3274e2f08b393a8237f421d9ff191938cb06a2006a8d2",
-          "package_digest": "sha256:0bc61280d319dfd1ed6862e801d7f4c4b87fe98f6d72e3ed60476e82bbce0746"
+          "release": "adaos_builder@0.3.51",
+          "release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
+          "source_revision": "48de0b97d1dbc9a7d8ae9d6eb81cf79ec55a2e10",
+          "package_digest": "sha256:6da3320b7273184487d63c323bbc5bc47fa88f0331e317fbb9b8356b3b2c9eb9",
+          "version": "0.3.51"
         }
       }
     },
@@ -2674,8 +2674,8 @@
       "kind": "project",
       "id": "applications",
       "name": "applications",
-      "version": "0.1.67",
-      "updated_at": "2026-11-16T14:24:54+00:00",
+      "version": "0.1.76",
+      "updated_at": "2026-12-04T15:13:36+00:00",
       "path": "projects/applications",
       "manifest": "projects/applications/project.yaml",
       "source": {
@@ -2718,18 +2718,18 @@
       "activation": {
         "mode": "package_lock",
         "project_id": "applications",
-        "release": "applications@0.1.67",
-        "release_digest": "sha256:03615f0d5b6d0d6932177dc69b72967b27a1d66829e64f8084383df899f55cf8",
+        "release": "applications@0.1.76",
+        "release_digest": "sha256:b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9",
         "primary_component": "scenario:applications",
-        "package_digest": "sha256:d82804ad93fbc46c3faa411e48bafc03c34f4370091b679dd03474f24daf933f"
+        "package_digest": "sha256:f188422628d5fadd015f4aeb049049fe4cd352b0c93712a0fcf0bc617d6b3ad8"
       },
       "channels": {
         "stable": {
-          "version": "0.1.67",
-          "release": "applications@0.1.67",
-          "release_digest": "sha256:03615f0d5b6d0d6932177dc69b72967b27a1d66829e64f8084383df899f55cf8",
-          "source_revision": "sha256:102b9b77b9abc2c0e2159787afcb61dd89538aa013cf75e3016ef18e29eeaee6",
-          "package_digest": "sha256:d82804ad93fbc46c3faa411e48bafc03c34f4370091b679dd03474f24daf933f"
+          "release": "applications@0.1.76",
+          "release_digest": "sha256:b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9",
+          "source_revision": "b5dc777d8149b0faf8705d459c1eb2755ea937c6",
+          "package_digest": "sha256:f188422628d5fadd015f4aeb049049fe4cd352b0c93712a0fcf0bc617d6b3ad8",
+          "version": "0.1.76"
         }
       }
     },

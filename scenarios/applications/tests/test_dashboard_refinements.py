@@ -133,7 +133,9 @@ def test_lifecycle_review_discloses_exact_core_plan_and_freshness():
     modal = APPLICATION['modals']['position-actions']['schema']['widgets']
     review = next(w for w in modal if w['id'] == 'position-review')
     assert review['dataSource']['value'] == '$state.positionReview.operation'
-    assert {'plan.source_version', 'plan.target_version', 'plan.summary', 'plan.data_disposition', 'plan.affected_webspace_ids', 'status', 'recovery_reason'} <= {f['path'] for f in review['inputs']['fields']}
+    fields = {f['path']: f for f in review['inputs']['fields']}
+    assert {'plan.source_version', 'plan.target_version', 'plan.summary', 'plan.data_disposition', 'plan.affected_webspace_ids', 'observed_at', 'recovery_reason'} <= fields.keys()
+    assert fields['observed_at']['format'] == 'datetime'
     widget = WIDGETS['dashboard-positions']
     assert widget['dataSource']['preserveLastValue'] is True
     assert {m['key'] for m in widget['inputs']['meta'] if m.get('kind') == 'date'} >= {'updated_at', 'available_at'}
@@ -342,7 +344,10 @@ def test_publication_requires_explicit_confirmation_and_retains_exact_intent():
         assert call['params']['application_id'] == '$state.publicationContext.application_id'
         assert call['params']['expected_revision'] == '$state.publicationContext.expected_revision'
         if kind == 'beta':
-            assert set(call['params']) == {'application_id', 'expected_revision', 'candidate_id', 'expected_prerelease_digest'}
+            assert set(call['params']) == {'application_id', 'expected_revision', 'candidate_id', 'expected_prerelease_digest', 'background', 'source_webspace_id'}
+            assert call['params']['background'] is True
+            assert call['params']['source_webspace_id'] == '$client.webspaceId'
+            assert call['followups'][-1]['type'] == 'closeModal'
         else:
             assert call['params']['release_digest'] == '$state.publicationContext.arguments.release_digest'
             assert call['params']['release_notes'] == '$state.publicationSubmittedNotes'
@@ -414,7 +419,11 @@ def test_operation_feedback_and_commands_use_authoritative_dashboard_state():
     assert {'dev-tickets','manage-home','use-prerelease','disable-auto-update'} <= {b['id'] for b in toolbar['inputs']['buttons']}
     progress = WIDGETS['finalize-dashboard-progress']
     assert progress['type'] == 'feedback.taskProgress'
-    assert progress['dataSource']['value'] == '$state.dashboardOperationTask'
+    assert progress['dataSource'] == {'kind': 'stream', 'receiver': 'applications.operation_activity',
+                                      'params': {'application_id': '$state.selectedApplicationId'}}
+    assert progress['inputs']['collection'] is True
+    assert 'finalize-submission-progress' not in WIDGETS
+    assert 'finalize-observed-progress' not in WIDGETS
     ordered = [w['id'] for w in APPLICATION['desktop']['pageSchema']['widgets']]
     assert ordered.index('finalize-dashboard-progress') < ordered.index('dashboard-positions')
 
@@ -466,3 +475,25 @@ def test_pre_activation_refusal_uses_authoritative_error_without_replaying_deplo
     assert "dashboardSection == 'details'" in details['visibleIf']
     assert details['dataSource']['value'] == '$state.deliveryOperationError.conflict'
     assert not error.get('actions') and not help_widget.get('actions') and not details.get('actions')
+
+
+def test_private_release_link_actions_use_current_row_and_host_dialog():
+    positions = WIDGETS['dashboard-positions']
+    button = next(item for item in positions['inputs']['buttons'] if item['id'] == 'share-release')
+    assert (button['whenKey'], button['whenEquals']) == ('actions.share_release.eligible', True)
+    share = next(item for item in positions['actions'] if item['on'] == 'click:share-release')
+    assert share['type'] == 'callHost' and share['target'] == 'applications.release_link.share'
+    assert '$event.actions.share_release.eligible == true' in share['enabledIf']
+    assert share['params'] == {
+        **{key: '$event.actions.share_release.arguments.' + key
+           for key in ('application_id', 'stage', 'release_digest', 'expected_revision')},
+        'version': '$event.version',
+    }
+    installed = WIDGETS['catalog-update-actions']
+    assert installed['visibleIf'] == "$state.catalogSection == 'installed'"
+    install = next(item for item in installed['actions'] if item['on'] == 'click:install-release-link')
+    assert install == {
+        'on': 'click:install-release-link', 'type': 'callHost',
+        'target': 'applications.release_link.install', 'params': {},
+    }
+    assert 'resultStateKey' not in share

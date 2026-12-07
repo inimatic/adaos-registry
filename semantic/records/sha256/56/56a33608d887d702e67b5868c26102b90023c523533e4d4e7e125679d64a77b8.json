@@ -1,0 +1,14 @@
+{
+  "binding_definition_ref": "binding-definition:resource.records.applications",
+  "binding_definition_digest": "sha256:c0dbdc1bc89ac809daa8299a700e1179613f14055107649ee69117b71f7cad8f",
+  "logical_entrypoint": "resource.records.applications",
+  "package": {
+    "kind": "skill",
+    "id": "applications_skill",
+    "version": "0.1.19",
+    "digest": "sha256:cafc189fc9ac90dcf9ac364acb00968a48bfddcdde38809b9f337b4d9726dc65"
+  },
+  "physical_member": "handlers/main.py",
+  "schema": "adaos.binding.delivery.v1",
+  "delivery_digest": "sha256:56a33608d887d702e67b5868c26102b90023c523533e4d4e7e125679d64a77b8"
+}

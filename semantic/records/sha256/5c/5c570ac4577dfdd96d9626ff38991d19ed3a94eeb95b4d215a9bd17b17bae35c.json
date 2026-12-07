@@ -1,0 +1,245 @@
+{
+  "authority_requirements": [
+    "applications.read",
+    "development.read.tickets",
+    "development.write.tickets"
+  ],
+  "capability_ref": "capability:applications.records.manage",
+  "compatibility": {},
+  "conformance_refs": [],
+  "contract_digest": "sha256:5c570ac4577dfdd96d9626ff38991d19ed3a94eeb95b4d215a9bd17b17bae35c",
+  "dependencies": [],
+  "effects": [],
+  "invariants": [],
+  "operations": [
+    {
+      "errors": [
+        "permission_denied",
+        "provider_unavailable"
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "application_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "search": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "status": {
+            "maxLength": 100,
+            "type": "string"
+          }
+        },
+        "required": [
+          "application_id"
+        ],
+        "type": "object"
+      },
+      "operation_id": "query_records",
+      "output_schema": {
+        "properties": {
+          "items": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "errors": [
+        "permission_denied",
+        "invalid_input",
+        "revision_conflict",
+        "provider_unavailable"
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "application_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "body": {
+            "maxLength": 10000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "expected_revision": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "ticket_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "application_id",
+          "ticket_id",
+          "body",
+          "expected_revision"
+        ],
+        "type": "object"
+      },
+      "operation_id": "mutate_records",
+      "output_schema": {
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "ticket_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "ticket_id",
+          "revision"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "errors": [
+        "permission_denied",
+        "provider_unavailable"
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "application_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "application_id"
+        ],
+        "type": "object"
+      },
+      "operation_id": "list_dashboard_positions",
+      "output_schema": {
+        "properties": {
+          "items": {
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 5,
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "errors": [
+        "permission_denied",
+        "invalid_input",
+        "provider_unavailable"
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "application_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "ticket_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "application_id",
+          "ticket_id"
+        ],
+        "type": "object"
+      },
+      "operation_id": "show_application_ticket",
+      "output_schema": {
+        "properties": {
+          "events": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "ticket": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "ticket",
+          "events"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "errors": [
+        "permission_denied",
+        "invalid_input",
+        "provider_unavailable"
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "application_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "application_id",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "operation_id": "create_application_ticket",
+      "output_schema": {
+        "properties": {
+          "duplicate": {
+            "type": "boolean"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "ticket_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "ticket_id",
+          "duplicate"
+        ],
+        "type": "object"
+      }
+    }
+  ],
+  "schema": "adaos.capability.contract.v1",
+  "state_ports": [],
+  "title": "Manage Application records",
+  "version": "1.0.0"
+}
