@@ -108,6 +108,44 @@ def _load_module():
     return module
 
 
+
+@pytest.mark.parametrize("installed", [True, False], ids=["installed-slot", "dev"])
+def test_state_database_preserves_both_applied_sqlite_histories(monkeypatch, tmp_path, installed):
+    from adaos.adapters.db.relational import SQLiteRelationalStorageProvider
+    from adaos.services.storage.relational import RelationalStorageBroker, RelationalStorageService
+
+    skill = _load_module()
+    source = tmp_path / ".runtime" / "builder_skill" / "v0.4" / "slots" / "A" / "src"
+    current_skill = types.SimpleNamespace(name="builder_skill", path=source)
+    ctx = types.SimpleNamespace(
+        skill_ctx=types.SimpleNamespace(get=lambda: current_skill),
+        relational_storage=RelationalStorageBroker((SQLiteRelationalStorageProvider(),)),
+    )
+    broker = RelationalStorageService(ctx)
+    database = broker.acquire_for_current_skill("builder_state")
+    lifecycle = yaml.safe_load((SKILL_ROOT / "skill.yaml").read_text(encoding="utf-8"))
+    declared = lifecycle["data_lifecycle"]["databases"][0]["migrations"][0]
+    original = skill.RelationalMigration(
+        version=declared["version"],
+        name=declared["name"],
+        statements=tuple(declared["statements"]),
+        idempotent=not installed,
+        dialects=("sqlite",) if installed else ("sqlite", "postgresql"),
+    )
+    database.migrate((original,), staged=True)
+    database.execute(
+        "INSERT INTO builder_state VALUES (:key, :value, 'original')",
+        {"key": "builder_skill.sessions.dev1", "value": '{"retained":true}'},
+    )
+    monkeypatch.setattr(skill, "skill_data_root_path", lambda: tmp_path)
+    monkeypatch.setattr(skill, "relational_database", broker.acquire_for_current_skill)
+
+    state = skill._state_database()
+    assert state.scalar("SELECT payload_json FROM builder_state") == '{"retained":true}'
+    skill._state_put_many({"builder_skill.sessions.dev1": {"retained": False}})
+    assert state.scalar("SELECT payload_json FROM builder_state") == '{"retained":false}'
+    assert state.scalar("SELECT checksum FROM adaos_schema_migrations") == original.checksum
+
 @pytest.mark.parametrize("author, transport", [
     ("user:builder-author", "web"),
     ("transport:telegram:builder-author", "telegram"),
@@ -148,6 +186,7 @@ def test_bounded_options_present_the_frozen_proposals_for_the_verified_author(mo
     )
     assert result["status"] == "semantic_options_presented"
     assert result["interaction_id"] == "decision"
+
 
 
 def _fake_artifact_sdk(skill, monkeypatch, fake_type):

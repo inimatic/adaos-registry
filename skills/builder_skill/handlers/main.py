@@ -12,6 +12,7 @@ import threading
 import time
 from collections.abc import Iterable as IterableABC
 from contextvars import copy_context
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
@@ -146,17 +147,20 @@ _LOG = logging.getLogger("adaos.skills.builder_skill")
 _STATE_DATABASE_SLOT: tuple[str, Any] | None = None
 _LEGACY_MEMORY_SLOT: tuple[str, dict[str, Any]] | None = None
 _STATE_DATABASE_LOCK = threading.RLock()
-_STATE_MIGRATIONS = (
-    RelationalMigration(
-        version=1,
-        name="partition Builder runtime state",
-        idempotent=True,
-        dialects=("sqlite", "postgresql"),
-        statements=(
-            "CREATE TABLE builder_state (state_key TEXT PRIMARY KEY, "
-            "payload_json TEXT NOT NULL, updated_at TEXT NOT NULL)",
-        ),
+_STATE_MIGRATION = RelationalMigration(
+    version=1,
+    name="partition Builder runtime state",
+    idempotent=False,
+    dialects=("sqlite",),
+    statements=(
+        "CREATE TABLE builder_state (state_key TEXT PRIMARY KEY, "
+        "payload_json TEXT NOT NULL, updated_at TEXT NOT NULL)",
     ),
+)
+# The installed skill's lifecycle declaration and the older lazy DEV bootstrap
+# ran the same DDL with different migration options. Preserve both histories.
+_LEGACY_STATE_MIGRATION = replace(
+    _STATE_MIGRATION, idempotent=True, dialects=("sqlite", "postgresql")
 )
 
 
@@ -430,7 +434,23 @@ def _state_database() -> Any:
                 migration_owner=f"skill:{SKILL_ID}",
             ),
         )
-        value.migrate(_STATE_MIGRATIONS, staged=True)
+        migration = (
+            _LEGACY_STATE_MIGRATION
+            if value.binding.provider_id == "postgresql"
+            else _STATE_MIGRATION
+        )
+        try:
+            value.migrate((migration,), staged=True)
+        except ValueError:
+            if migration is _LEGACY_STATE_MIGRATION:
+                raise
+            applied = value.fetch_one(
+                "SELECT checksum FROM adaos_schema_migrations WHERE version=:version",
+                {"version": migration.version},
+            )
+            if not applied or applied["checksum"] != _LEGACY_STATE_MIGRATION.checksum:
+                raise
+            value.migrate((_LEGACY_STATE_MIGRATION,), staged=True)
         _STATE_DATABASE_SLOT = (scope, value)
         return value
 
