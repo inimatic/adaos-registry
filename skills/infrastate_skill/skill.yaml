@@ -1,5 +1,5 @@
 name: infrastate_skill
-version: 0.75.93
+version: 0.75.95
 description: Локальный обзор состояния ядра, graceful update, A/B слотов и последнего
   результата обновления.
 supported_locales:
@@ -49,42 +49,53 @@ events:
   - project.installed
 data_routes:
 - surface: widget:infrastate_widget
-  route: yjs
-  owner: skill:infrastate_skill
-  projection_slot: infrastate.summary
-  path: data/infrastate/summary
-  first_paint: ydoc default compact summary
-  recovery: Yjs replay restores the last compact infrastructure summary.
+  route: api
+  owner: core:runtime_status
+  path: /api/node/runtime-status
+  first_paint: Runtime version and freshness from the serving Core or the selected member's report.
+  recovery: Refresh the same node observation on reconnect; retained values are stale, never substituted with hub state.
   update_source:
   - core.update.status
-  - hub.core_update.status
-  - infrastate.refresh
+  - subnet.member.snapshot.changed
   budget:
-    max_payload_bytes: 4096
-    max_publish_hz: 0.5
-    coalesce_ms: 1000
-    snapshot_policy: none
-  guard_visibility:
-    degraded_state: Yjs/status badge shows stale or degraded state.
-    log: service.infrastate_skill.runtime.log
-    quarantine: true
-    metric: yjs_owner_guard.suppressed
+    max_payload_bytes: 8192
+    max_items: 1
+  read_policy:
+    mode: stale_while_revalidate
+    triggers: [mount, explicit_refresh, targeted_invalidation, reconnect]
+    max_request_hz: 0.2
+    preserve_last_value: true
+    invalidation_tags: [web_desktop.system, system.members, system.update]
+  guard_visibility: Explicit stale or unavailable runtime observation; no synthetic idle state.
 - surface: modal:infrastate_summary
+  route: api
+  owner: core:runtime_status
+  path: /api/node/runtime-status
+  first_paint: Same compact node-specific observation as the widget.
+  recovery: Refresh the authorized Core read; detailed skill diagnostics remain independent.
+  budget:
+    max_payload_bytes: 8192
+    max_items: 1
+  read_policy:
+    mode: stale_while_revalidate
+    triggers: [mount, explicit_refresh, targeted_invalidation, reconnect]
+    max_request_hz: 0.2
+    preserve_last_value: true
+    invalidation_tags: [web_desktop.system, system.members, system.update]
+  guard_visibility: Missing member observations stay unavailable.
+- surface: compatibility:infrastate_summary
   route: yjs
   owner: skill:infrastate_skill
   projection_slot: infrastate.summary
   path: data/infrastate/summary
-  first_paint: same compact summary as the widget
-  recovery: Yjs replay plus refresh action restores compact state.
+  first_paint: Legacy clients may still read the retained compact summary.
+  recovery: Core-owned runtime status is the authority for the current widget.
   budget:
     max_payload_bytes: 4096
     max_publish_hz: 0.5
     coalesce_ms: 1000
     snapshot_policy: none
-  guard_visibility:
-    degraded_state: Modal summary shows stale/degraded state.
-    log: service.infrastate_skill.runtime.log
-    quarantine: true
+  guard_visibility: Legacy projection is not a current runtime observation.
 - surface: modal:node_control
   route: yjs
   owner: skill:infrastate_skill
