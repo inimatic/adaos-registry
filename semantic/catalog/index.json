@@ -95,7 +95,15 @@
       "application_revision": 6,
       "stable_release_digest": "sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
       "release_key": "adaos_builder@sha256:f2c0a7bacc228573c4500d28c7c71d5d5dbfa016df456fcab234cad2b0e3feb7",
-      "projection_digest": "sha256:af605ec382b75ebe066397848d706c7ba7144188f1238b9513785293af244ded"
+      "projection_digest": "sha256:af605ec382b75ebe066397848d706c7ba7144188f1238b9513785293af244ded",
+      "prerelease": {
+        "application_id": "adaos_builder",
+        "publisher_ref": "subnet:sn_6acf0c01",
+        "application_revision": 6,
+        "prerelease_release_digest": "sha256:8c1fea07beca834f866062a34e20d1203972532f38d62e053a39da42d9c99034",
+        "release_key": "adaos_builder@sha256:8c1fea07beca834f866062a34e20d1203972532f38d62e053a39da42d9c99034:prerelease",
+        "projection_digest": "sha256:e2821ebe7d81343b93fe4401c12afb47042a66abc332ad6e233d8f66bdd9f852"
+      }
     },
     "notebook": {
       "application_id": "notebook",
@@ -1058,7 +1066,15 @@
       "release_digest": "sha256:b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9",
       "path": "semantic/catalog/releases/applications/b63d1233c4dcf88cc67d01b2d8e01dc084e0d401d596226382ef280002c449f9.json",
       "projection_digest": "sha256:f4ce83d13102e258eb49bc097d2ba77fb1e54772d8a7557b69474d3bbe9e0f47"
+    },
+    "adaos_builder@sha256:8c1fea07beca834f866062a34e20d1203972532f38d62e053a39da42d9c99034:prerelease": {
+      "application_id": "adaos_builder",
+      "publisher_ref": "subnet:sn_6acf0c01",
+      "version": "0.3.61",
+      "release_digest": "sha256:8c1fea07beca834f866062a34e20d1203972532f38d62e053a39da42d9c99034",
+      "path": "semantic/catalog/releases/adaos_builder/8c1fea07beca834f866062a34e20d1203972532f38d62e053a39da42d9c99034.prerelease.json",
+      "projection_digest": "sha256:e2821ebe7d81343b93fe4401c12afb47042a66abc332ad6e233d8f66bdd9f852"
     }
   },
-  "index_digest": "sha256:eb5fd933904cc179bcdd2f97639e3723c5de3a9f504b5c84e89723a87c8ab3da"
+  "index_digest": "sha256:befc8eb9a94fbcf5456af521d1f162b75f5bd2f0ce66b8959c2ac285df81b2c5"
 }

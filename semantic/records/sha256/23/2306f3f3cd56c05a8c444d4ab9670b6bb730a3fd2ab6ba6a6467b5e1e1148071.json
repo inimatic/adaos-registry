@@ -1,0 +1,14 @@
+{
+  "binding_definition_ref": "binding-definition:applications.build.adaos-builder",
+  "binding_definition_digest": "sha256:5d967fe5f1e18d7ea9f36fca443eaaabd435c7597feadc38b01e7c2cdfb4b09a",
+  "logical_entrypoint": "applications.build.adaos-builder",
+  "package": {
+    "kind": "skill",
+    "id": "builder_skill",
+    "version": "0.4.84",
+    "digest": "sha256:19e19ecd40e85a53946aa4610e6927c03dccb84cd5c55504f3638611de904ed9"
+  },
+  "physical_member": "handlers/main.py",
+  "schema": "adaos.binding.delivery.v1",
+  "delivery_digest": "sha256:2306f3f3cd56c05a8c444d4ab9670b6bb730a3fd2ab6ba6a6467b5e1e1148071"
+}
