@@ -95,6 +95,8 @@ _MAX_DEVICE_INVENTORY_PAGE_SIZE = 500
 _REDEVICE_SYNC_INTERVAL_S = 20.0
 _REDEVICE_SYNC_LOCK = Lock()
 _REDEVICE_LAST_SYNC = 0.0
+_DEVICE_INVENTORY_LOCK = Lock()
+_DEVICE_INVENTORIES: dict[str, tuple[float, int, list[dict[str, Any]]]] = {}
 
 
 @subscribe("webio.stream.snapshot.requested")
@@ -1365,6 +1367,95 @@ def list_home_widgets(
     }
 
 
+def _build_device_inventory(status_token: str, inventory_limit: int) -> list[dict[str, Any]]:
+    canonical_by_id: dict[str, dict[str, Any]] = {}
+    for raw_item in sdk_control_plane.list_device_objects(
+        status=status_token if status_token in {"active", "offline"} else None,
+        include_detached=status_token == "offline",
+        limit=inventory_limit,
+    ):
+        item = _canonical_item(raw_item, source="device")
+        canonical_by_id[_first_string(item.get("id"), repr(raw_item))] = item
+    # Browser history is ordered before ReDevice records in the unified
+    # inventory. Fetch native endpoints independently so a busy browser
+    # history cannot consume the whole bounded page.
+    for raw_item in sdk_control_plane.list_device_objects(
+        kind="redevice",
+        status=status_token if status_token in {"active", "offline"} else None,
+        include_detached=status_token == "offline",
+        limit=inventory_limit,
+    ):
+        item = _canonical_item(raw_item, source="device")
+        canonical_by_id[_first_string(item.get("id"), repr(raw_item))] = item
+    canonical_devices = list(canonical_by_id.values())
+    canonical_browsers = [
+        _canonical_item(item, source="browser_session")
+        for item in sdk_control_plane.list_browser_session_objects()
+    ]
+    browser_items = {
+        _browser_identity(item.get("id")): item
+        for item in [*canonical_devices, *canonical_browsers]
+        if item.get("device_type") == "browser" and _browser_identity(item.get("id"))
+    }
+    try:
+        for link in sdk_access_links.list_browser_links():
+            rich = _browser_link_item(link)
+            identity = _browser_identity(rich.get("id"))
+            if identity:
+                browser_items[identity] = rich
+    except Exception:
+        pass
+    native_endpoint_ids: set[str] = set()
+    for item in canonical_devices:
+        if item.get("device_type") != "redevice":
+            continue
+        endpoint_id = _string(item.get("id")).split("::", 1)[0]
+        for prefix in ("device:redevice:", "redevice:"):
+            if endpoint_id.startswith(prefix):
+                endpoint_id = endpoint_id.removeprefix(prefix)
+                break
+        if endpoint_id:
+            native_endpoint_ids.add(endpoint_id)
+    browser_items = {
+        identity: item
+        for identity, item in browser_items.items()
+        if identity.split("::", 1)[0] not in native_endpoint_ids
+    }
+    devices = [
+        item for item in canonical_devices if item.get("device_type") != "browser"
+    ] + list(browser_items.values())
+    return devices
+
+
+def _device_inventory(status_token: str, inventory_limit: int) -> list[dict[str, Any]]:
+    with _DEVICE_INVENTORY_LOCK:
+        cached = _DEVICE_INVENTORIES.get(status_token)
+        if cached is not None and cached[0] > monotonic() and cached[1] >= inventory_limit:
+            return deepcopy(cached[2])
+        try:
+            _sync_redevice_registry()
+        except Exception:
+            pass
+        devices = _build_device_inventory(status_token, inventory_limit)
+        _DEVICE_INVENTORIES[status_token] = (monotonic() + 10, inventory_limit, devices)
+        return deepcopy(devices)
+
+
+@subscribe("browser.session.changed")
+@subscribe("device.presence.changed")
+@subscribe("device.registered")
+def _invalidate_device_inventory(event: Any = None) -> None:
+    with _DEVICE_INVENTORY_LOCK:
+        _DEVICE_INVENTORIES.clear()
+
+
+@tool("refresh_devices", summary="Refresh the device inventory on demand.", stability="experimental")
+def refresh_devices() -> dict[str, Any]:
+    sdk_access.require("workspace.read")
+    _invalidate_device_inventory()
+    return {"ok": True}
+
+
 @tool(
     "list_devices",
     summary="List real node devices and browser sessions from the control-plane SDK.",
@@ -1388,69 +1479,9 @@ def list_devices(
         return _empty_collection()
     status_token = _string(status).casefold()
     try:
-        try:
-            _sync_redevice_registry()
-        except Exception:
-            pass
-        inventory_limit = min(
-            _MAX_DEVICE_INVENTORY_PAGE_SIZE, max(40, _bounded_limit(limit) * 4)
-        )
-        canonical_by_id: dict[str, dict[str, Any]] = {}
-        for raw_item in sdk_control_plane.list_device_objects(
-            status=status_token if status_token in {"active", "offline"} else None,
-            include_detached=status_token == "offline",
-            limit=inventory_limit,
-        ):
-            item = _canonical_item(raw_item, source="device")
-            canonical_by_id[_first_string(item.get("id"), repr(raw_item))] = item
-        # Browser history is ordered before ReDevice records in the unified
-        # inventory. Fetch native endpoints independently so a busy browser
-        # history cannot consume the whole bounded page.
-        for raw_item in sdk_control_plane.list_device_objects(
-            kind="redevice",
-            status=status_token if status_token in {"active", "offline"} else None,
-            include_detached=status_token == "offline",
-            limit=inventory_limit,
-        ):
-            item = _canonical_item(raw_item, source="device")
-            canonical_by_id[_first_string(item.get("id"), repr(raw_item))] = item
-        canonical_devices = list(canonical_by_id.values())
-        canonical_browsers = [
-            _canonical_item(item, source="browser_session")
-            for item in sdk_control_plane.list_browser_session_objects()
-        ]
-        browser_items = {
-            _browser_identity(item.get("id")): item
-            for item in [*canonical_devices, *canonical_browsers]
-            if item.get("device_type") == "browser" and _browser_identity(item.get("id"))
-        }
-        try:
-            for link in sdk_access_links.list_browser_links():
-                rich = _browser_link_item(link)
-                identity = _browser_identity(rich.get("id"))
-                if identity:
-                    browser_items[identity] = rich
-        except Exception:
-            pass
-        native_endpoint_ids: set[str] = set()
-        for item in canonical_devices:
-            if item.get("device_type") != "redevice":
-                continue
-            endpoint_id = _string(item.get("id")).split("::", 1)[0]
-            for prefix in ("device:redevice:", "redevice:"):
-                if endpoint_id.startswith(prefix):
-                    endpoint_id = endpoint_id.removeprefix(prefix)
-                    break
-            if endpoint_id:
-                native_endpoint_ids.add(endpoint_id)
-        browser_items = {
-            identity: item
-            for identity, item in browser_items.items()
-            if identity.split("::", 1)[0] not in native_endpoint_ids
-        }
-        devices = [
-            item for item in canonical_devices if item.get("device_type") != "browser"
-        ] + list(browser_items.values())
+        inventory_limit = min(_MAX_DEVICE_INVENTORY_PAGE_SIZE, max(40, _bounded_limit(limit) * 4))
+        inventory_status = status_token if status_token in {"active", "offline"} else ""
+        devices = _device_inventory(inventory_status, inventory_limit)
         try:
             topology = _mapping(
                 sdk_system.get_operational_snapshot(
@@ -1588,7 +1619,9 @@ def rename_device(
     # Page ids identify representations. The user-facing browser name belongs
     # to their durable parent endpoint and is inherited by every representation.
     target_ref = token.split("::", 1)[0] if token.startswith("browser:") else token
-    return sdk_device_access.rename_device(target_ref, display_name)
+    result = sdk_device_access.rename_device(target_ref, display_name)
+    _invalidate_device_inventory()
+    return result
 
 
 @tool(
@@ -1602,10 +1635,12 @@ def assign_device_endpoint(
     **_: Any,
 ) -> dict[str, Any]:
     sdk_access.require("workspace.write")
-    return sdk_device_access.assign_browser_parent_device(
+    result = sdk_device_access.assign_browser_parent_device(
         _string(endpoint_ref),
         _string(parent_device_ref) or None,
     )
+    _invalidate_device_inventory()
+    return result
 
 
 @tool(
@@ -2353,6 +2388,7 @@ def unlink_node(
             "message": "Select a paired member node. The current hub cannot unlink itself.",
         }
     result = sdk_device_access.detach_device(token)
+    _invalidate_device_inventory()
     if not isinstance(result, dict):
         return {
             "ok": False,

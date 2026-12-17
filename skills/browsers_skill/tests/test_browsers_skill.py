@@ -241,7 +241,7 @@ def test_browsers_skill_surfaces_client_build_version(monkeypatch) -> None:
     tiles = mod._browser_tiles([dict(entry)])
     monkeypatch.setattr(mod.sdk_access_links, "get_browser_link", lambda device_id: dict(entry))
 
-    summary, _name, _device_name = mod._current_browser_payload("browser-1")
+    summary, _name, _device_name = mod._current_browser_payload(entry, [])
 
     assert tiles[0]["client_build_version"] == "0.0.67+08ad430"
     assert "client 0.0.67+08ad430" in tiles[0]["subtitle"]
@@ -686,15 +686,15 @@ def test_browsers_skill_current_payload_exposes_device_name_suggestions(monkeypa
 
     monkeypatch.setattr(
         mod.sdk_access_links,
-        "get_browser_link",
-        lambda device_id: {
+        "list_browser_links",
+        lambda: [{
             "id": "dev-phone",
             "access_class": "device",
             "device_display_name": "My phone",
             "display_name": "Chrome",
             "online": True,
             "lifetime_mode": "permanent",
-        },
+        }],
     )
     monkeypatch.setattr(
         mod.sdk_device_access,
@@ -702,7 +702,10 @@ def test_browsers_skill_current_payload_exposes_device_name_suggestions(monkeypa
         lambda: [{"value": "My phone", "label": "My phone", "subtitle": "1/1 online | browser"}],
     )
 
-    summary, endpoint_name, device_name = mod._current_browser_payload("dev-phone")
+    payload, _ = mod._build_snapshot()
+    summary = payload["current_summary"]
+    endpoint_name = payload["current_name"]
+    device_name = payload["current_device_name"]
 
     assert summary[1]["title"] == "Endpoint"
     assert endpoint_name["value"] == "Chrome"

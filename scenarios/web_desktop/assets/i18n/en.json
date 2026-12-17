@@ -80,6 +80,7 @@
   "web_desktop.nav.apps": "Applications",
   "web_desktop.nav.dev": "Development",
   "web_desktop.nav.devices": "Devices",
+  "web_desktop.devices.action.refresh_inventory": "Refresh device inventory",
   "web_desktop.nav.home": "Home",
   "web_desktop.nav.settings": "Settings",
   "web_desktop.nav.system": "System",

@@ -80,6 +80,7 @@
   "web_desktop.nav.apps": "Приложения",
   "web_desktop.nav.dev": "Разработка",
   "web_desktop.nav.devices": "Устройства",
+  "web_desktop.devices.action.refresh_inventory": "Обновить список устройств",
   "web_desktop.nav.home": "Главная",
   "web_desktop.nav.settings": "Настройки",
   "web_desktop.nav.system": "Система",

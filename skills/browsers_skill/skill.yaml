@@ -209,6 +209,9 @@ tools:
         type:
         - string
         - 'null'
+      full:
+        type: boolean
+        default: true
   output_schema:
     type: object
 - name: select_browser

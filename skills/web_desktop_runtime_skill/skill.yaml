@@ -11,21 +11,27 @@ runtime:
       schema: adaos.skill.activation_assessment.v1
       assessor: builder.compiler
       classification: event_subscriber
-      handler_digest: sha256:ab11e48c12abf537dea0cdaccb0f00e3cb4253ddce918f91bf612f66b9923659
+      handler_digest: sha256:aabb9e93167ef7acbd46313635e3a6a096d682c94c0adaae1e003744f7868df7
       observed_subscriptions:
+      - browser.session.changed
+      - device.presence.changed
+      - device.registered
       - economic.subscription.changed
       - root.subscription.changed
       - subscription.usage.changed
       - webio.stream.snapshot.requested
       - webio.stream.subscription.changed
       declared_subscriptions:
+      - browser.session.changed
+      - device.presence.changed
+      - device.registered
       - economic.subscription.changed
       - root.subscription.changed
       - subscription.usage.changed
       - webio.stream.snapshot.requested
       - webio.stream.subscription.changed
       dynamic_subscription_count: 0
-      tool_count: 36
+      tool_count: 37
       reasons:
       - event_subscriptions_require_early_handler_registration
 description: Project-owned runtime actions for opening Web Desktop applications, managing
@@ -55,6 +61,9 @@ capabilities:
 - workspace.write
 events:
   subscribe:
+  - browser.session.changed
+  - device.presence.changed
+  - device.registered
   - economic.subscription.changed
   - root.subscription.changed
   - subscription.usage.changed
@@ -605,6 +614,21 @@ tools:
         type: string
       message:
         type: string
+- name: refresh_devices
+  description: Invalidate the current device inventory for a fresh read.
+  entry: handlers.main:refresh_devices
+  side_effects: read_only
+  permissions:
+  - workspace.read
+  application_access:
+    permission: workspace.read
+    capability: desktop.open
+  input_schema:
+    type: object
+    additionalProperties: false
+  output_schema:
+    type: object
+    required: [ok]
 - name: rename_device
   description: Rename a managed device or durable browser endpoint through the Management-owned
     local contract.

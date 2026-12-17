@@ -10,6 +10,29 @@ sys.path.insert(0, str(ROOT))
 from handlers import main  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def clear_device_inventory():
+    main._invalidate_device_inventory()
+    yield
+    main._invalidate_device_inventory()
+
+
+def test_device_inventory_reuses_reads_and_refreshes_after_invalidation(monkeypatch):
+    monkeypatch.setattr(main.sdk_access, "require", Mock())
+    list_devices = Mock(return_value=[])
+    monkeypatch.setattr(main.sdk_control_plane, "list_device_objects", list_devices)
+    monkeypatch.setattr(main.sdk_control_plane, "list_browser_session_objects", Mock(return_value=[]))
+    monkeypatch.setattr(main.sdk_access_links, "list_browser_links", Mock(return_value=[]))
+    monkeypatch.setattr(main.sdk_system, "get_operational_snapshot", Mock(return_value={}))
+    monkeypatch.setattr(main, "_sync_redevice_registry", Mock())
+    assert main.list_devices(query="browser")["ok"]
+    assert main.list_devices(query="desktop")["ok"]
+    assert list_devices.call_count == 2  # Unified inventory and native endpoints.
+    assert main.refresh_devices()["ok"]
+    assert main.list_devices()["ok"]
+    assert list_devices.call_count == 4
+
+
 @pytest.mark.parametrize("browser_id", ["current-browser", "current-browser::page_test"])
 def test_preferences_reads_current_browser_label_without_device_inventory(monkeypatch, browser_id):
     access = Mock()

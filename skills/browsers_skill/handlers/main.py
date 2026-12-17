@@ -5,7 +5,7 @@ import logging
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from copy import deepcopy
+from contextvars import copy_context
 from datetime import datetime, timezone
 from typing import Any, Dict, Mapping
 
@@ -147,13 +147,11 @@ def _snapshot_cache_key(webspace_id: str | None = None) -> str:
     return str(webspace_id or default_webspace_id()).strip() or default_webspace_id()
 
 
-def _clear_snapshot_cache(webspace_id: str | None = None) -> int:
+def _clear_snapshot_cache() -> int:
     with _SNAPSHOT_CACHE_LOCK:
-        if webspace_id is None:
-            total = len(_SNAPSHOT_CACHE)
-            _SNAPSHOT_CACHE.clear()
-            return total
-        return 1 if _SNAPSHOT_CACHE.pop(_snapshot_cache_key(webspace_id), None) is not None else 0
+        total = len(_SNAPSHOT_CACHE)
+        _SNAPSHOT_CACHE.clear()
+        return total
 
 
 def _iso(value: Any) -> str | None:
@@ -235,7 +233,8 @@ async def _set_projection_if_changed(slot: str, value: Any, *, webspace_id: str,
 
 def _run_coro(coro: Any, *, wait: bool = True, key: str | None = None) -> Any:
     if not wait:
-        future = _projection_executor().submit(lambda: asyncio.run(coro))
+        context = copy_context()
+        future = _projection_executor().submit(lambda: context.run(asyncio.run, coro))
         if key:
             _PENDING_REFRESH_BY_WS[key] = future
 
@@ -253,7 +252,8 @@ def _run_coro(coro: Any, *, wait: bool = True, key: str | None = None) -> Any:
         asyncio.get_running_loop()
     except RuntimeError:
         return asyncio.run(coro)
-    future = _projection_executor().submit(lambda: asyncio.run(coro))
+    context = copy_context()
+    future = _projection_executor().submit(lambda: context.run(asyncio.run, coro))
     return future.result()
 
 
@@ -486,8 +486,9 @@ def _device_name_suggestions() -> list[dict[str, Any]]:
         return []
 
 
-def _current_browser_payload(device_id: str | None) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
-    entry = sdk_access_links.get_browser_link(str(device_id or "").strip()) if device_id else None
+def _current_browser_payload(
+    entry: Mapping[str, Any] | None, suggestions: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
     if not entry:
         return (
             [
@@ -497,7 +498,7 @@ def _current_browser_payload(device_id: str | None) -> tuple[list[dict[str, Any]
                 }
             ],
             {"value": ""},
-            {"value": "", "suggestions": _device_name_suggestions()},
+            {"value": "", "suggestions": suggestions},
         )
     device_id = str(entry.get("id") or "").strip()
     endpoint_name = _browser_endpoint_name(entry) or _browser_title(entry)
@@ -519,79 +520,81 @@ def _current_browser_payload(device_id: str | None) -> tuple[list[dict[str, Any]
         {
             "value": device_name,
             "device_id": device_id,
-            "suggestions": _device_name_suggestions(),
+            "suggestions": suggestions,
         },
     )
 
 
-def _resolve_current_browser_id(entries: list[Mapping[str, Any]], webspace_id: str) -> str | None:
-    available_ids = [
-        str(entry.get("id") or "").strip()
-        for entry in entries
-        if str(entry.get("id") or "").strip()
-    ]
+def _resolve_current_browser_id(entries: Mapping[str, Any], webspace_id: str) -> str | None:
     selected_id = str(_SELECTED_BROWSER_BY_WS.get(webspace_id) or "").strip() or None
-    if selected_id and selected_id in available_ids:
+    if selected_id and selected_id in entries:
         return selected_id
     if selected_id:
         _SELECTED_BROWSER_BY_WS.pop(webspace_id, None)
-    fallback_id = available_ids[0] if available_ids else None
+    fallback_id = next(iter(entries), None)
     if fallback_id:
         _SELECTED_BROWSER_BY_WS[webspace_id] = fallback_id
     return fallback_id
 
 
-def _build_snapshot(target_ws: str | None = None) -> tuple[dict[str, Any], str]:
-    effective_ws = _snapshot_cache_key(target_ws)
-    now = time.monotonic()
+def _inventory() -> dict[str, Any]:
     with _SNAPSHOT_CACHE_LOCK:
-        cached = _SNAPSHOT_CACHE.get(effective_ws)
-        if cached is not None and cached[0] > now:
-            return deepcopy(cached[1]), effective_ws
+        cached = _SNAPSHOT_CACHE.get("inventory")
+        if cached is not None and cached[0] > time.monotonic():
+            return cached[1]
+        entries = sorted(sdk_access_links.list_browser_links(), key=_browser_sort_key)
+        devices = [entry for entry in entries if str(entry.get("access_class") or "").strip() != "client"]
+        clients = [entry for entry in entries if str(entry.get("access_class") or "").strip() == "client"]
+        snapshot = {
+            "summary": {
+                "title": "Browsers",
+                "value": len(entries),
+                "subtitle": f"{len(devices)} devices | {len(clients)} endpoints",
+                "details": f"{sum(1 for entry in entries if bool(entry.get('online')))} online",
+            },
+            "devices": _browser_tiles(devices),
+            "clients": _browser_tiles(clients),
+            "entries": {str(entry["id"]).strip(): entry for entry in (*devices, *clients) if entry.get("id")},
+            "suggestions": _device_name_suggestions(),
+        }
+        _SNAPSHOT_CACHE["inventory"] = (time.monotonic() + _SNAPSHOT_CACHE_TTL_S, snapshot)
+        return snapshot
 
-    all_entries = sdk_access_links.list_browser_links()
-    devices = sorted(
-        [entry for entry in all_entries if str(entry.get("access_class") or "device").strip() != "client"],
-        key=_browser_sort_key,
+
+def _build_snapshot(
+    target_ws: str | None = None, *, inventory: dict[str, Any] | None = None, device_id: str = "",
+) -> tuple[dict[str, Any], str]:
+    effective_ws = _snapshot_cache_key(target_ws)
+    if inventory is None:
+        inventory = _inventory()
+    entries = inventory["entries"]
+    selected_id = device_id or _resolve_current_browser_id(entries, effective_ws)
+    current_summary, current_name, current_device_name = _current_browser_payload(
+        entries.get(selected_id), inventory["suggestions"],
     )
-    clients = sorted(
-        [entry for entry in all_entries if str(entry.get("access_class") or "").strip() == "client"],
-        key=_browser_sort_key,
-    )
-    summary = {
-        "title": "Browsers",
-        "value": len(all_entries),
-        "subtitle": f"{len(devices)} devices | {len(clients)} endpoints",
-        "details": f"{sum(1 for entry in all_entries if bool(entry.get('online')))} online",
-    }
-    current_device_id = _resolve_current_browser_id(devices + clients, effective_ws)
-    current_summary, current_name, current_device_name = _current_browser_payload(current_device_id)
     payload = {
-        "summary": summary,
-        "devices": _browser_tiles(devices),
-        "clients": _browser_tiles(clients),
+        "summary": inventory["summary"],
+        "devices": inventory["devices"],
+        "clients": inventory["clients"],
         "current_summary": current_summary,
         "current_device_name": current_device_name,
         "current_name": current_name,
     }
-    with _SNAPSHOT_CACHE_LOCK:
-        _SNAPSHOT_CACHE[effective_ws] = (time.monotonic() + _SNAPSHOT_CACHE_TTL_S, deepcopy(payload))
     return payload, effective_ws
 
 
 async def _publish_snapshot(target_ws: str | None = None, *, fanout: bool = False, force: bool = False) -> dict[str, Any]:
     _ensure_skill_data_projections()
-    payload, effective_ws = _build_snapshot(target_ws)
-    available_entries = list(payload["devices"]) + list(payload["clients"])
+    inventory = _inventory()
+    payload, effective_ws = _build_snapshot(target_ws, inventory=inventory)
     for ws in _projection_webspaces(effective_ws, fanout=fanout):
-        current_id = _resolve_current_browser_id(available_entries, ws)
-        ws_current_summary, ws_current_name, ws_current_device_name = _current_browser_payload(current_id)
-        await _set_projection_if_changed("browsers.summary", payload["summary"], webspace_id=ws, force=force)
-        await _set_projection_if_changed("browsers.devices", payload["devices"], webspace_id=ws, force=force)
-        await _set_projection_if_changed("browsers.clients", payload["clients"], webspace_id=ws, force=force)
-        await _set_projection_if_changed("browsers.current_summary", ws_current_summary, webspace_id=ws, force=force)
-        await _set_projection_if_changed("browsers.current_device_name", ws_current_device_name, webspace_id=ws, force=force)
-        await _set_projection_if_changed("browsers.current_name", ws_current_name, webspace_id=ws, force=force)
+        view = payload if ws == effective_ws else _build_snapshot(ws, inventory=inventory)[0]
+        for key, value in view.items():
+            await _set_projection_if_changed(f"browsers.{key}", value, webspace_id=ws, force=force)
+        for subscription in _STREAM_RUNTIME.active_receivers_snapshot():
+            receiver = subscription["receiver"]
+            if subscription["webspace_id"] == ws and receiver in {"browsers.summary", "browsers.devices", "browsers.clients"}:
+                _STREAM_RUNTIME.publish_snapshot(receiver, view[receiver.removeprefix("browsers.")], webspace_id=ws)
     return payload
 
 
@@ -601,20 +604,12 @@ def _build_stream_payload(
     *,
     params: Mapping[str, Any] | None = None,
 ) -> Any | None:
-    payload, effective_ws = _build_snapshot(webspace_id)
-    available_entries = list(payload["devices"]) + list(payload["clients"])
     requested_id = str((params or {}).get("device_id") or "").strip()
-    current_id = requested_id or _resolve_current_browser_id(available_entries, effective_ws)
-    current_summary, current_name, current_device_name = _current_browser_payload(current_id)
-    data_by_receiver = {
-        "browsers.summary": payload["summary"],
-        "browsers.devices": _online_tiles(payload["devices"], params),
-        "browsers.clients": _online_tiles(payload["clients"], params),
-        "browsers.current_summary": current_summary,
-        "browsers.current_device_name": current_device_name,
-        "browsers.current_name": current_name,
-    }
-    return data_by_receiver.get(receiver)
+    payload, _ = _build_snapshot(webspace_id, device_id=requested_id)
+    value = payload.get(receiver.removeprefix("browsers."))
+    if receiver in {"browsers.devices", "browsers.clients"}:
+        return _online_tiles(value, params)
+    return value
 
 
 def _publish_stream_snapshot(receiver: str, webspace_id: str | None = None) -> None:
@@ -640,8 +635,10 @@ def _refresh_snapshot_sync(
     fanout: bool = False,
     force: bool = False,
     return_payload: bool = True,
+    invalidate: bool = True,
 ) -> dict[str, Any]:
-    _clear_snapshot_cache(None if fanout else target_ws)
+    if invalidate:
+        _clear_snapshot_cache()
     if not return_payload:
         _schedule_publish_snapshot(target_ws, fanout=fanout, force=force)
         return {}
@@ -684,8 +681,8 @@ def _coerce_device_ref(
 
 
 @tool
-def refresh_snapshot(webspace_id: str | None = None) -> dict[str, Any]:
-    payload = _refresh_snapshot_sync(webspace_id, force=True)
+def refresh_snapshot(webspace_id: str | None = None, full: bool = True) -> dict[str, Any]:
+    payload = _refresh_snapshot_sync(webspace_id, force=full, invalidate=full)
     return {"ok": True, "summary": payload.get("summary") or {}, "delivery": "projection"}
 
 
@@ -705,7 +702,7 @@ def select_browser(device_id: str, webspace_id: str | None = None) -> dict[str, 
     target_ws = str(webspace_id or "default").strip() or "default"
     if token:
         _SELECTED_BROWSER_BY_WS[target_ws] = token
-    _refresh_snapshot_sync(target_ws)
+    _refresh_snapshot_sync(target_ws, invalidate=False)
     return {"ok": True, "selected_device_id": token}
 
 
@@ -1124,6 +1121,7 @@ def _on_refresh(evt: Any) -> None:
         fanout=_should_fanout_projection_refresh(topic, target_ws),
         force=_should_force_projection_refresh(topic),
         return_payload=False,
+        invalidate=topic not in {"desktop.webspace.refresh", "desktop.webspace.reload", "desktop.webspace.reloaded"},
     )
 
 

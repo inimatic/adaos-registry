@@ -285,12 +285,12 @@
               "id": "browsers-refresh",
               "type": "input.commandBar",
               "area": "main",
-              "title": "Actions",
               "inputs": {
                 "buttons": [
                   {
                     "id": "refresh",
-                    "label": "Refresh"
+                    "label": "Refresh inventory",
+                    "icon": "refresh-outline"
                   }
                 ],
                 "size": "small"
@@ -299,7 +299,8 @@
                 {
                   "on": "click:refresh",
                   "type": "callSkill",
-                  "target": "browsers_skill.refresh_snapshot"
+                  "target": "browsers_skill.refresh_snapshot",
+                  "params": {"full": true}
                 }
               ]
             },

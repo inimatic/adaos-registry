@@ -1026,7 +1026,6 @@
                                 "draggable": true,
                                 "dragWhenKey": "can_move_endpoint",
                                 "dropWhenKey": "can_accept_endpoints",
-                                "refreshMs": 2000,
                                 "loadingText": "Loading devices and endpoints…",
                                 "emptyText": "No devices are registered."
                             },
@@ -1037,6 +1036,13 @@
                         },
                         {
                             "actions": [
+                                {
+                                    "id": "refreshDevices",
+                                    "on": "click:refresh_devices",
+                                    "type": "callSkill",
+                                    "target": "web_desktop_runtime_skill.refresh_devices",
+                                    "invalidates": ["web_desktop.devices"]
+                                },
                                 {
                                     "id": "resetPairbrowser",
                                     "on": "click:pair_browser",
@@ -1191,6 +1197,14 @@
                                         "label": "Pair Node",
                                         "label_i18n": "web_desktop.devices.action.pair_node",
                                         "priority": 70
+                                    },
+                                    {
+                                        "id": "refresh_devices",
+                                        "kind": "secondary",
+                                        "label": "Refresh inventory",
+                                        "label_i18n": "web_desktop.devices.action.refresh_inventory",
+                                        "icon": "refresh-outline",
+                                        "priority": 60
                                     }
                                 ],
                                 "variant": "adaptiveToolbar"
